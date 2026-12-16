@@ -20,7 +20,7 @@ const url = (name: string) => `/img/intro/${name}.webp`
 const filesOf = (l: Layer) => (l.focusShift ? [`${l.id}-a`, `${l.id}-b`] : [l.id])
 
 /** Todas as imagens do cenário (mesa, luz de janela e plantas), para aquecer o cache enquanto o convidado ainda está no envelope. */
-export const SCENERY_FILES = ['surface', 'gobo', ...LAYERS.flatMap(filesOf)].map(url)
+export const SCENERY_FILES = ['surface', 'gobo', ...BACK.flatMap(filesOf)].map(url)
 
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a))

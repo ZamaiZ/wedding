@@ -7,7 +7,6 @@ import type { Layout } from './layout'
 import { Letter } from './Letter'
 import { clamp, easeOut, lerp } from './math'
 import { RibbonCanvas } from './RibbonCanvas'
-import { Scenery } from './Scenery'
 import { CAMERA, coc } from './studio'
 import { TOTAL, type SceneFn } from './timeline'
 import { SealButton } from './WaxSeal'
@@ -137,9 +136,6 @@ export function EnvelopeScene({
             <SealButton bus={bus} L={L} monogram={`${a[0]}&${b[0]}`} disabled={phase !== 'closed'} onOpen={open} idle={phase === 'closed'} />
           </div>
         </div>
-      </div>
-      <div className="scene-front" aria-hidden="true">
-        <Scenery bus={bus} L={L} side="front" />
       </div>
       <p className={`env-hint ${phase === 'closed' ? 'is-shown' : ''}`}>{t.hint}</p>
     </motion.div>

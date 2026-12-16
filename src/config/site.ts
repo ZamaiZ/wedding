@@ -24,6 +24,7 @@ export const siteConfig = {
     framesNote: 'Se quiser nos presentear, preparamos uma lista com muito carinho.',
     cta: 'Ver a lista de presentes',
     skip: 'Pular',
+    back: 'Voltar ao início',
     next: 'Continuar',
   },
   privacyRetentionNote:

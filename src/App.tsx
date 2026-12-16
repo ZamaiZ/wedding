@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Intro } from './features/intro/Intro'
 import { useIntroSeen } from './features/intro/useIntroSeen'
@@ -15,10 +15,27 @@ const ReservationsPage = lazy(() => import('./features/admin/ReservationsPage').
 
 function Home() {
   const [seen, markSeen] = useIntroSeen()
+  // 'first': a abertura da primeira visita; 'replay': o convidado voltou ao início (a lista fica montada por baixo e preserva o estado)
+  const [intro, setIntro] = useState<'first' | 'replay' | null>(seen ? null : 'first')
   return (
     <>
-      {seen && <ListPage />}
-      <AnimatePresence>{!seen && <Intro key="intro" onDone={markSeen} />}</AnimatePresence>
+      {seen && (
+        <div inert={intro === 'replay' ? true : undefined}>
+          <ListPage onReplay={() => setIntro('replay')} />
+        </div>
+      )}
+      <AnimatePresence>
+        {intro && (
+          <Intro
+            key={intro}
+            replay={intro === 'replay'}
+            onDone={() => {
+              markSeen()
+              setIntro(null)
+            }}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

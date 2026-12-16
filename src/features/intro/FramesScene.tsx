@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { siteConfig } from '../../config/site'
+import { BackButton } from './BackButton'
 import { OrnateFrame } from './OrnateFrame'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -15,7 +16,7 @@ const photo = (name: string) => ({
 })
 
 /** Os quadros se penduram um de cada vez (Davi, Nicoly) e por fim o dos dois juntos, com o convite para a lista. */
-export function FramesScene({ reduced, onDone }: { reduced: boolean; onDone: () => void }) {
+export function FramesScene({ reduced, onDone, onBack }: { reduced: boolean; onDone: () => void; onBack: () => void }) {
   const t = siteConfig.intro
   const { a, b } = siteConfig.couple
   const [step, setStep] = useState<Step>(reduced ? 'casal' : 'davi')
@@ -73,6 +74,8 @@ export function FramesScene({ reduced, onDone }: { reduced: boolean; onDone: () 
           )}
         </motion.div>
       </AnimatePresence>
+
+      <BackButton className="is-floating" onClick={onBack} />
 
       {!last && (
         <button type="button" className="next" onClick={advance}>

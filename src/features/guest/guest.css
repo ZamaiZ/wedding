@@ -102,3 +102,6 @@
   .card-cta { padding: 0.5rem 0.6rem; letter-spacing: 0.14em; font-size: 0.68rem; min-height: 44px; }
   .toolbar { justify-content: center; }
 }
+
+/* voltar ao início (o botão em si é de intro.css) */
+.list-back { text-align: left; margin-bottom: 1.4rem; }

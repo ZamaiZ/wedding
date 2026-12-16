@@ -21,11 +21,13 @@ export function readGuest(search: string): string {
 }
 
 /** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. */
-export function Intro({ onDone }: { onDone: () => void }) {
+export function Intro({ onDone, replay = false }: { onDone: () => void; replay?: boolean }) {
   const systemReduced = useReducedMotion() ?? false
   // Só em desenvolvimento: `?reduced=1` força o movimento reduzido para conferir esse caminho.
   const reduced = systemReduced || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('reduced') === '1')
   const [step, setStep] = useState<Step>('invite')
+  // Voltando (da lista ou dos quadros): a carta aparece pronta e a abertura toca ao contrário até o lacre.
+  const [rewind, setRewind] = useState(replay)
   const [guest] = useState(() => readGuest(window.location.search))
   const t = siteConfig.intro
   const L = useIntroLayout()
@@ -46,7 +48,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
       role="region"
       aria-label="Convite"
       style={{ '--shadow-rgb': LIGHT.shadowRgb } as CSSProperties}
-      initial={{ opacity: 1 }}
+      initial={{ opacity: replay ? 0 : 1 }}
+      animate={{ opacity: 1, transition: { duration: 0.7 } }}
       exit={{ opacity: 0, transition: { duration: 0.8 } }}
     >
       <Backdrop bus={bus} L={L} camMax={scene.camMax} />
@@ -54,8 +57,18 @@ export function Intro({ onDone }: { onDone: () => void }) {
         {t.skip}
       </button>
       <AnimatePresence mode="wait">
-        {step === 'invite' && <EnvelopeScene key="invite" reduced={reduced} guest={guest} L={L} scene={scene} bus={bus} onStory={() => setStep('frames')} onDone={onDone} />}
-        {step === 'frames' && <FramesScene key="frames" reduced={reduced} onDone={onDone} />}
+        {step === 'invite' && <EnvelopeScene key="invite" reduced={reduced} guest={guest} L={L} scene={scene} bus={bus} rewind={rewind} onStory={() => setStep('frames')} onDone={onDone} />}
+        {step === 'frames' && (
+          <FramesScene
+            key="frames"
+            reduced={reduced}
+            onDone={onDone}
+            onBack={() => {
+              setRewind(true)
+              setStep('invite')
+            }}
+          />
+        )}
       </AnimatePresence>
     </motion.div>
   )

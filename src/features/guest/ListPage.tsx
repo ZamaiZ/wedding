@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
 import { siteConfig } from '../../config/site'
+import { BackButton } from '../intro/BackButton'
 import { sortItems } from '../../lib/sort'
 import type { PublicItem, SortMode } from '../../types'
 import { EmptyState } from './EmptyState'
@@ -14,7 +15,7 @@ import './guest.css'
 const TAKEN = 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
 type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
 
-export function ListPage() {
+export function ListPage({ onReplay }: { onReplay: () => void }) {
   const { items, status, refetch } = useAvailableItems()
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
@@ -33,6 +34,9 @@ export function ListPage() {
   return (
     <main className="list-page">
       <header className="list-head">
+        <div className="list-back">
+          <BackButton onClick={onReplay} />
+        </div>
         <span className="head-mono" aria-hidden="true">
           {siteConfig.couple.a[0]}&amp;{siteConfig.couple.b[0]}
         </span>

@@ -58,17 +58,19 @@ export function Scenery({ bus, L, side }: { bus: Bus; L: Layout; side: 'back' | 
       const p = clamp((1 - f.s.focus) / (1 - CAMERA.zCard))
       const intoB = smooth(0, 0.6, p)
       const outA = 1 - smooth(0.4, 1, p)
+      // o primeiro plano some antes do texto da carta entrar: nada desfocado pode ficar na frente da leitura
+      const clear = side === 'front' ? 1 - smooth(0, 0.7, p) : 1
       layers.forEach((l, i) => {
         const el = els.current[i]
         if (!el) return
         const y = f.s.camY * follow(l.z)
         el.style.transform = `translate3d(0, ${f.t >= TOTAL ? Math.round(y) : y.toFixed(2)}px, 0)`
         const [a, b] = Array.from(el.children) as HTMLElement[]
-        a.style.opacity = (f.arrive * (l.focusShift ? outA : 1)).toFixed(3)
-        if (b) b.style.opacity = (f.arrive * intoB).toFixed(3)
+        a.style.opacity = (f.arrive * clear * (l.focusShift ? outA : 1)).toFixed(3)
+        if (b) b.style.opacity = (f.arrive * clear * intoB).toFixed(3)
       })
     },
-    [layers, L],
+    [layers, L, side],
   )
 
   return (

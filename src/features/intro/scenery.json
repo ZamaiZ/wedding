@@ -1,0 +1,200 @@
+{
+  "refScale": 800,
+  "layers": [
+    {
+      "id": "plant-plumes",
+      "art": "plumes",
+      "seed": 3,
+      "z": 1.6,
+      "focusShift": false,
+      "design": {
+        "w": 600,
+        "h": 900
+      },
+      "asset": {
+        "w": 420,
+        "h": 630
+      },
+      "place": {
+        "landscape": {
+          "anchor": "tr",
+          "x": -0.02,
+          "y": -0.04,
+          "w": 0.4
+        },
+        "portrait": {
+          "anchor": "tr",
+          "x": -0.04,
+          "y": 0,
+          "w": 0.46
+        }
+      },
+      "light": {
+        "edge": 0.5,
+        "shade": 0.3,
+        "sigma": 3
+      },
+      "fade": [
+        "t",
+        "b",
+        "l"
+      ]
+    },
+    {
+      "id": "plant-wheat",
+      "art": "wheat",
+      "seed": 11,
+      "z": 1,
+      "lying": true,
+      "focusShift": true,
+      "design": {
+        "w": 900,
+        "h": 760
+      },
+      "asset": {
+        "w": 780,
+        "h": 660
+      },
+      "place": {
+        "landscape": {
+          "anchor": "br",
+          "x": -0.03,
+          "y": -0.03,
+          "w": 0.52
+        },
+        "portrait": {
+          "anchor": "br",
+          "x": -0.06,
+          "y": -0.02,
+          "w": 0.6
+        }
+      },
+      "light": {
+        "edge": 1,
+        "shade": 0.4,
+        "sigma": 1.6
+      },
+      "fade": [
+        "t",
+        "l"
+      ]
+    },
+    {
+      "id": "plant-euc",
+      "art": "eucalyptus",
+      "seed": 5,
+      "z": 1,
+      "lying": true,
+      "focusShift": true,
+      "design": {
+        "w": 760,
+        "h": 640
+      },
+      "asset": {
+        "w": 680,
+        "h": 572
+      },
+      "place": {
+        "landscape": {
+          "anchor": "bl",
+          "x": -0.04,
+          "y": -0.03,
+          "w": 0.46
+        },
+        "portrait": {
+          "anchor": "bl",
+          "x": -0.08,
+          "y": -0.02,
+          "w": 0.55
+        }
+      },
+      "light": {
+        "edge": 0.4,
+        "shade": 0.35,
+        "sigma": 2.4
+      },
+      "fade": [
+        "t",
+        "r"
+      ]
+    },
+    {
+      "id": "plant-gyps",
+      "art": "gypsophila",
+      "seed": 7,
+      "z": 0.65,
+      "focusShift": true,
+      "design": {
+        "w": 760,
+        "h": 760
+      },
+      "asset": {
+        "w": 560,
+        "h": 560
+      },
+      "place": {
+        "landscape": {
+          "anchor": "tl",
+          "x": -0.07,
+          "y": 0,
+          "w": 0.5
+        },
+        "portrait": {
+          "anchor": "tl",
+          "x": -0.1,
+          "y": 0.02,
+          "w": 0.55
+        }
+      },
+      "light": {
+        "edge": 0.5,
+        "shade": 0.25,
+        "sigma": 2.2
+      },
+      "fade": [
+        "t",
+        "b",
+        "r"
+      ]
+    },
+    {
+      "id": "plant-branch",
+      "art": "branch",
+      "seed": 9,
+      "z": 0.4,
+      "focusShift": true,
+      "design": {
+        "w": 520,
+        "h": 520
+      },
+      "asset": {
+        "w": 360,
+        "h": 360
+      },
+      "place": {
+        "landscape": {
+          "anchor": "tr",
+          "x": -0.06,
+          "y": 0.04,
+          "w": 0.45
+        },
+        "portrait": {
+          "anchor": "tr",
+          "x": -0.1,
+          "y": 0.06,
+          "w": 0.55
+        }
+      },
+      "light": {
+        "edge": 0.4,
+        "shade": 0.3,
+        "sigma": 4
+      },
+      "fade": [
+        "t",
+        "b",
+        "l"
+      ]
+    }
+  ]
+}

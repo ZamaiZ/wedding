@@ -1,9 +1,14 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { siteConfig } from '../../config/site'
 import { Backdrop } from './Backdrop'
+import { createBus } from './bus'
 import { EnvelopeScene } from './EnvelopeScene'
 import { FramesScene } from './FramesScene'
+import { useIntroLayout } from './layout'
+import { SCENERY_FILES } from './Scenery'
+import { LIGHT } from './studio'
+import { makeScene } from './timeline'
 import './intro.css'
 
 type Step = 'invite' | 'frames'
@@ -17,27 +22,39 @@ export function readGuest(search: string): string {
 
 /** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. */
 export function Intro({ onDone }: { onDone: () => void }) {
-  const reduced = useReducedMotion() ?? false
+  const systemReduced = useReducedMotion() ?? false
+  // Só em desenvolvimento: `?reduced=1` força o movimento reduzido para conferir esse caminho.
+  const reduced = systemReduced || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('reduced') === '1')
   const [step, setStep] = useState<Step>('invite')
   const [guest] = useState(() => readGuest(window.location.search))
   const t = siteConfig.intro
+  const L = useIntroLayout()
+  const scene = useMemo(() => makeScene(L), [L])
+  const bus = useMemo(createBus, [])
 
-  // Aquece as fotos enquanto o convidado ainda está no envelope.
+  // Aquece as fotos (e o resto do cenário) enquanto o convidado ainda está no envelope.
   useEffect(() => {
-    IMAGES.forEach((src) => {
+    ;[...IMAGES, ...SCENERY_FILES].forEach((src) => {
       const img = new Image()
       img.src = src
     })
   }, [])
 
   return (
-    <motion.div className="intro linen" role="region" aria-label="Convite" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.8 } }}>
-      <Backdrop reduced={reduced} />
+    <motion.div
+      className={`intro linen ${reduced ? 'is-reduced' : ''}`}
+      role="region"
+      aria-label="Convite"
+      style={{ '--shadow-rgb': LIGHT.shadowRgb } as CSSProperties}
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.8 } }}
+    >
+      <Backdrop bus={bus} L={L} camMax={scene.camMax} />
       <button type="button" className="skip" onClick={onDone}>
         {t.skip}
       </button>
       <AnimatePresence mode="wait">
-        {step === 'invite' && <EnvelopeScene key="invite" reduced={reduced} guest={guest} onStory={() => setStep('frames')} onDone={onDone} />}
+        {step === 'invite' && <EnvelopeScene key="invite" reduced={reduced} guest={guest} L={L} scene={scene} bus={bus} onStory={() => setStep('frames')} onDone={onDone} />}
         {step === 'frames' && <FramesScene key="frames" reduced={reduced} onDone={onDone} />}
       </AnimatePresence>
     </motion.div>

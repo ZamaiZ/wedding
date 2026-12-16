@@ -1,0 +1,31 @@
+{
+  "camera": {
+    "A": 16,
+    "zSubject": 1.0,
+    "zCard": 0.8,
+    "zNear2": 0.4,
+    "zNear": 0.65,
+    "zFar": 1.6,
+    "arriveFocus": 1.38
+  },
+  "light": {
+    "azimuth": 225,
+    "elevation": 55,
+    "key": "#fff1dc",
+    "fill": "#e8eef2",
+    "bounce": "#e9d9bf",
+    "ambient": 0.55,
+    "keyWeight": 0.5,
+    "shadowRgb": "62, 48, 36"
+  },
+  "unitDivisor": 160,
+  "heights": {
+    "envelope": 1,
+    "ribbon": 0.6,
+    "seal": 3,
+    "sealLifted": 8,
+    "cardPocket": 0.8,
+    "cardRise": 7,
+    "cardFocus": 13
+  }
+}

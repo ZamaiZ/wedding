@@ -1,0 +1,112 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useAvailableItems } from '../../hooks/useAvailableItems'
+import { siteConfig } from '../../config/site'
+import { sortItems } from '../../lib/sort'
+import type { PublicItem, SortMode } from '../../types'
+import { EmptyState } from './EmptyState'
+import { ItemCard } from './ItemCard'
+import { ItemModal } from './ItemModal'
+import { ReserveForm } from './ReserveForm'
+import { SortSelect } from './SortSelect'
+import { ThanksModal } from './ThanksModal'
+import './guest.css'
+
+const TAKEN = 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
+type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
+
+export function ListPage() {
+  const { items, status, refetch } = useAvailableItems()
+  const [mode, setMode] = useState<SortMode>('az')
+  const [view, setView] = useState<View>({ kind: 'none' })
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const sorted = useMemo(() => sortItems(items, mode), [items, mode])
+
+  // Item aberto (detalhe ou formulário) sumiu da lista: outra pessoa escolheu. Fecha e avisa com gentileza.
+  useEffect(() => {
+    if ((view.kind === 'detail' || view.kind === 'form') && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
+      setView({ kind: 'none' })
+      setNotice(TAKEN)
+    }
+  }, [items, view, status])
+
+  return (
+    <main className="list-page">
+      <header className="list-head">
+        <span className="head-mono" aria-hidden="true">
+          {siteConfig.couple.a[0]}&amp;{siteConfig.couple.b[0]}
+        </span>
+        <p className="couple">
+          {siteConfig.couple.a} &amp; {siteConfig.couple.b}
+        </p>
+        <h1>Lista de presentes</h1>
+        <svg className="head-rule" viewBox="0 0 120 10" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true">
+          <path d="M2 5h42M76 5h42" />
+          <path d="M60 1l4 4-4 4-4-4z" fill="currentColor" stroke="none" />
+        </svg>
+        <p className="lede">Escolha com carinho. Quando você escolhe um presente, ele sai da lista para os outros convidados.</p>
+      </header>
+
+      <div role="status" className="notice-slot">
+        {notice && (
+          <p className="notice">
+            {notice}{' '}
+            <button type="button" className="link-btn" onClick={() => setNotice(null)}>
+              Entendi
+            </button>
+          </p>
+        )}
+      </div>
+
+      {status === 'loading' && (
+        <ul className="grid" aria-busy="true" aria-label="Carregando presentes">
+          {Array.from({ length: 6 }, (_, i) => (
+            <li key={i} className="skeleton" />
+          ))}
+        </ul>
+      )}
+
+      {status === 'error' && (
+        <div className="empty">
+          <h2>Não consegui carregar a lista</h2>
+          <p>Verifique sua conexão e tente novamente.</p>
+          <button type="button" className="btn btn-primary" onClick={() => void refetch()}>
+            Tentar de novo
+          </button>
+        </div>
+      )}
+
+      {status === 'ready' && sorted.length === 0 && <EmptyState />}
+
+      {status === 'ready' && sorted.length > 0 && (
+        <>
+          <div className="toolbar">
+            <SortSelect value={mode} onChange={setMode} />
+          </div>
+          <ul className="grid">
+            {sorted.map((item, i) => (
+              <ItemCard key={item.id} item={item} index={i} onOpen={(it) => setView({ kind: 'detail', item: it })} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {view.kind === 'detail' && (
+        <ItemModal item={view.item} onClose={() => setView({ kind: 'none' })} onReserve={(it) => setView({ kind: 'form', item: it })} />
+      )}
+      {view.kind === 'form' && (
+        <ReserveForm
+          item={view.item}
+          onCancel={() => setView({ kind: 'detail', item: view.item })}
+          onDone={() => setView({ kind: 'thanks' })}
+          onConflict={() => {
+            setView({ kind: 'none' })
+            setNotice(TAKEN)
+            void refetch()
+          }}
+        />
+      )}
+      {view.kind === 'thanks' && <ThanksModal onClose={() => setView({ kind: 'none' })} />}
+    </main>
+  )
+}

@@ -1,0 +1,46 @@
+.admin-center { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; text-align: center; }
+.admin-center h1 { font-family: var(--font-display); font-weight: 400; font-size: 2.2rem; color: var(--ink); margin: 0; }
+.admin-card { display: grid; gap: 1rem; width: min(380px, 100%); padding: 1.7rem; background: var(--paper); border: 1px solid var(--stone); border-radius: 2px; box-shadow: var(--shadow-soft); text-align: left; }
+.admin-card label { display: grid; gap: 0.3rem; font: 400 0.78rem var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); }
+.admin-card input, .admin input, .admin textarea, .admin select {
+  min-height: 44px; padding: 0.4rem 0.9rem; border-radius: 2px; border: 1px solid var(--stone); background: #fff; font: 400 1rem var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--ink); width: 100%;
+}
+.admin-loading { text-align: center; padding: 3rem; }
+
+.admin-bar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.75rem 1.25rem; background: var(--paper); border-bottom: 1px solid var(--sand); position: sticky; top: 0; z-index: 10; }
+.admin-bar strong { font-family: var(--font-display); font-size: 1.3rem; font-weight: 400; color: var(--ink); }
+.admin-bar nav { display: flex; gap: 0.25rem; flex: 1; flex-wrap: wrap; }
+.admin-bar nav a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border-radius: 2px; color: var(--ink); text-decoration: none; font-size: 0.95rem; transition: background-color 0.2s ease; }
+.admin-bar nav a:hover { background: rgba(185, 163, 122, 0.14); }
+.admin-bar nav a.active { background: rgba(185, 163, 122, 0.24); color: var(--ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--gold); }
+.admin-bar .btn { min-height: 40px; padding: 0.3rem 1rem; font-size: 1rem; }
+.admin-body { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.admin h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.8rem; color: var(--ink); margin: 0 0 1rem; }
+
+.admin table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--stone); border-radius: 2px; overflow: hidden; }
+.admin th, .admin td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--sand); vertical-align: top; }
+.admin th { font: 400 0.72rem var(--font-sans); text-transform: uppercase; letter-spacing: 0.2em; color: var(--sage-deep); }
+.table-wrap { overflow-x: auto; }
+.badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 2px; font-size: 0.8rem; background: var(--linen); }
+.badge-ok { background: #e1e8d6; color: #34401f; }
+.badge-warn { background: #fbe9c6; color: #7a5412; }
+.badge-bad { background: #f6d6cd; color: #7b2d1b; }
+.row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.btn-sm { min-height: 38px; padding: 0.2rem 0.9rem; font-size: 0.98rem; }
+.btn-danger { background: #9a3b26; color: #fff; }
+.admin-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.admin-note { opacity: 0.75; font-size: 0.98rem; }
+.review-grid { display: grid; gap: 1rem; }
+.review-card { display: grid; gap: 0.6rem; padding: 1rem; background: var(--paper); border-radius: 2px; border: 1px solid var(--stone); }
+.review-card.is-failed { border-color: #e0a595; }
+.review-card textarea { min-height: 80px; }
+.review-images { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.review-images figure { margin: 0; position: relative; }
+.review-images img { width: 84px; height: 84px; object-fit: cover; border-radius: 2px; border: 3px solid transparent; }
+.review-images figure.is-main img { border-color: var(--caramel); }
+.review-images button { position: absolute; top: 2px; right: 2px; border: 0; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; background: rgba(255,255,255,.9); }
+.checkline { display: flex; align-items: center; gap: 0.5rem; }
+.checkline input { width: 20px; min-height: 20px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.upload-btn { position: relative; cursor: pointer; }
+.review-images .main-btn { top: auto; bottom: 4px; right: 4px; width: auto; height: 22px; padding: 0 6px; border-radius: 999px; font-size: 0.75rem; }

@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, type Ref } from 'react'
+import { useEffect, useId, useMemo, useRef, type Ref } from 'react'
 import { useFrame, type Bus } from './bus'
 import { flapPose, flapShadowPoints } from './flap'
 import type { Layout } from './layout'
@@ -56,11 +56,16 @@ export function EnvelopeBack({ bus, L }: { bus: Bus; L: Layout }) {
   const fo = useRef<SVGPathElement>(null)
   const fe = useRef<SVGPathElement>(null)
   const flapPat = useRef<SVGPatternElement>(null)
+  const lastDeg = useRef(NaN) // ângulo da aba que está desenhado: parada, nada é reescrito (cada escrita refaz os desfoques do SVG)
   const s1 = useRef<SVGPolygonElement>(null)
   const s2 = useRef<SVGPolygonElement>(null)
   const envPose = useMemo(() => () => ({ x: L.ew / 2, y: L.eh / 2, rot: 0, scale: 1, h: HEIGHTS.envelope }), [L])
   const a = scallopDepth(L)
   const laceSize = Math.round(L.ew * 0.4)
+
+  useEffect(() => {
+    lastDeg.current = NaN
+  }, [L])
 
   useFrame(
     bus,
@@ -72,7 +77,8 @@ export function EnvelopeBack({ bus, L }: { bus: Bus; L: Layout }) {
       if (!g || !sg) return
       g.style.display = open ? '' : 'none'
       sg.style.display = open ? '' : 'none'
-      if (!open) return
+      if (!open || deg === lastDeg.current) return
+      lastDeg.current = deg
       const p = flapPose(L, deg)
       fp.current?.setAttribute('d', p.d)
       fl.current?.setAttribute('d', p.d)
@@ -141,6 +147,11 @@ export function EnvelopeFront({ bus, L, to, name }: { bus: Bus; L: Layout; to: s
   const s1 = useRef<SVGPolygonElement>(null)
   const s2 = useRef<SVGPolygonElement>(null)
   const paperSize = Math.round(L.ew * 0.78)
+  const lastDeg = useRef(NaN)
+
+  useEffect(() => {
+    lastDeg.current = NaN
+  }, [L])
 
   useFrame(
     bus,
@@ -152,7 +163,8 @@ export function EnvelopeFront({ bus, L, to, name }: { bus: Bus; L: Layout; to: s
       if (!g || !sg) return
       g.style.display = show ? '' : 'none'
       sg.style.display = show ? '' : 'none'
-      if (!show) return
+      if (!show || deg === lastDeg.current) return
+      lastDeg.current = deg
       const p = flapPose(L, deg)
       fp.current?.setAttribute('d', p.d)
       fq.current?.setAttribute('d', p.d)

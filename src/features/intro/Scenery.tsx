@@ -92,7 +92,12 @@ export function Scenery({ bus, L, side }: { bus: Bus; L: Layout; side: 'back' | 
               draggable={false}
               decoding="async"
               style={{ opacity: 0 }}
-              onLoad={(e) => e.currentTarget.parentElement?.classList.add('is-ready')}
+              onLoad={(e) => {
+                const img = e.currentTarget
+                img.parentElement?.classList.add('is-ready')
+                // decodifica já: a variante em foco (opacidade 0) só apareceria no meio da abertura e decodificar ali dá um tranco
+                void img.decode?.().catch(() => {})
+              }}
             />
           ))}
         </div>

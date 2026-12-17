@@ -51,10 +51,11 @@ function Opening({ label, onDenied }: { label: string; onDenied: () => void }) {
 function InviteGate() {
   const { code = '' } = useParams()
   const { invite, retry } = useInvite(code)
-  const [revoked, setRevoked] = useState(false)
-  const onDenied = useCallback(() => setRevoked(true), [])
+  // Guarda de qual código veio a recusa: outro link volta a ser conferido do zero.
+  const [revoked, setRevoked] = useState<string | null>(null)
+  const onDenied = useCallback(() => setRevoked(code), [code])
 
-  if (revoked || invite.status === 'invalid') return <AccessPage reason="invalid" />
+  if (revoked === code || invite.status === 'invalid') return <AccessPage reason="invalid" />
   if (invite.status === 'unreachable') return <AccessPage reason="offline" onRetry={retry} />
   if (invite.status === 'checking') return <AccessChecking />
   return (

@@ -4,11 +4,14 @@ import { useNavigate } from 'react-router-dom'
 import { siteConfig } from '../../config/site'
 import { usePwa } from '../../hooks/usePwa'
 import { supabase } from '../../lib/supabase'
+import { ThemeSwitch } from './theme/ThemeSwitch'
+import { useAdminThemeHost } from './theme/useAdminTheme'
 import { ADMIN_PWA } from './pwa'
 import './admin.css'
 
 export function Login() {
   usePwa(ADMIN_PWA)
+  useAdminThemeHost()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -42,6 +45,9 @@ export function Login() {
 
   return (
     <main className="admin-app auth-page">
+      <div className="auth-theme">
+        <ThemeSwitch />
+      </div>
       <div className="auth-card">
         <span className="brand-mark auth-mark">
           {a[0]}&amp;{b[0]}

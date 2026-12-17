@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../../lib/supabase'
+import { switchAnchor, transitionTheme } from '../theme/transitionTheme'
+import { getAdminTheme } from '../theme/useAdminTheme'
 import { MobileDock } from './MobileDock'
 import { Sidebar } from './Sidebar'
 
@@ -33,6 +35,19 @@ export function AdminShell() {
         e.preventDefault()
         setCollapsed((c) => !c)
       }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Ctrl + Alt + T alterna o tema (fora de campos de texto)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || !e.ctrlKey || !e.altKey || e.metaKey || e.shiftKey || e.key.toLowerCase() !== 't') return
+      const t = e.target as HTMLElement | null
+      if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return
+      e.preventDefault()
+      transitionTheme(getAdminTheme() === 'dark' ? 'light' : 'dark', switchAnchor())
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

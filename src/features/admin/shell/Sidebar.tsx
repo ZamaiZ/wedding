@@ -1,6 +1,7 @@
 import { FaAnglesLeft, FaAnglesRight, FaArrowRightFromBracket, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link, NavLink } from 'react-router-dom'
 import { initials } from './MobileDock'
+import { ThemeSwitch } from '../theme/ThemeSwitch'
 import { NAV } from './nav'
 
 type Props = { collapsed: boolean; onToggle: () => void; email: string; onSignOut: () => void }
@@ -48,6 +49,10 @@ export function Sidebar({ collapsed, onToggle, email, onSignOut }: Props) {
           <FaArrowRightFromBracket aria-hidden="true" />
           <span>Sair</span>
         </button>
+        <div className="side-theme">
+          <span>Tema escuro</span>
+          <ThemeSwitch compact={collapsed} />
+        </div>
         <div className="side-account" title={email}>
           <span className="avatar" aria-hidden="true">
             {initials(email)}

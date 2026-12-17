@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { FaArrowRightFromBracket, FaBars, FaCheck, FaHouse, FaUser, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { ThemeSwitch } from '../theme/ThemeSwitch'
 import { NAV } from './nav'
 import { Sheet } from './Sheet'
 
@@ -66,6 +67,10 @@ export function MobileDock({ email, onSignOut }: { email: string; onSignOut: () 
             {initials(email)}
           </div>
           <p className="sheet-email">{email || 'Administrador'}</p>
+          <div className="sheet-theme">
+            <span>Tema escuro</span>
+            <ThemeSwitch />
+          </div>
           <Link className="sheet-action" to="/" onClick={() => setPanel(null)}>
             <FaUpRightFromSquare aria-hidden="true" /> Ver o site
           </Link>

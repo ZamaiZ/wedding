@@ -8,9 +8,9 @@ export function sortItems(items: PublicItem[], mode: SortMode): PublicItem[] {
   if (mode === 'az') return copy.sort(byTitle)
   const dir = mode === 'price-asc' ? 1 : -1
   return copy.sort((a, b) => {
-    if (a.price_cents == null && b.price_cents == null) return byTitle(a, b)
-    if (a.price_cents == null) return 1
-    if (b.price_cents == null) return -1
-    return dir * (a.price_cents - b.price_cents) || byTitle(a, b)
+    if (a.price_rank == null && b.price_rank == null) return byTitle(a, b)
+    if (a.price_rank == null) return 1
+    if (b.price_rank == null) return -1
+    return dir * (a.price_rank - b.price_rank) || byTitle(a, b)
   })
 }

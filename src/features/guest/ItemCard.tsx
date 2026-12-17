@@ -1,6 +1,5 @@
 import { motion } from 'motion/react'
 import { FaGift } from 'react-icons/fa6'
-import { formatBRL } from '../../lib/format'
 import type { PublicItem } from '../../types'
 
 export function ItemCard({ item, index, onOpen }: { item: PublicItem; index: number; onOpen: (item: PublicItem) => void }) {
@@ -18,7 +17,6 @@ export function ItemCard({ item, index, onOpen }: { item: PublicItem; index: num
           {image ? <img src={image} alt="" loading="lazy" decoding="async" width={480} height={480} /> : <FaGift aria-hidden="true" />}
         </div>
         <h3 className="card-title">{item.title}</h3>
-        {item.price_cents != null && <p className="card-price">{formatBRL(item.price_cents)}</p>}
         <button type="button" className="btn btn-primary card-cta" aria-label={`Presentear: ${item.title}`} onClick={() => onOpen(item)}>
           Presentear
         </button>

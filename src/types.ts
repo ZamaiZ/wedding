@@ -2,7 +2,8 @@ export type PublicItem = {
   id: string
   title: string
   description: string | null
-  price_cents: number | null
+  /** Posição na ordem de preço (menor = mais barato); o valor em si não é exposto. */
+  price_rank: number | null
   images: string[]
   video_url: string | null
   /** Link de referência (loja do produto), opcional. */

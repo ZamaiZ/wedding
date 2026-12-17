@@ -33,7 +33,8 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* overflow-x só no html: sem rolagem lateral, e o navegador do celular não "afasta" a página para caber */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
 body {
   margin: 0;
   color: var(--ink);

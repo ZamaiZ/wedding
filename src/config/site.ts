@@ -54,7 +54,7 @@ export const siteConfig = {
     body: 'Deixe a lista de presentes na tela inicial do seu celular e abra com um toque, sempre que quiser.',
     cta: 'Instalar o app',
     // Instalação animada (22 s): títulos por etapa, lista de etapas e aviso para não sair da tela.
-    installSeconds: 22,
+    installSeconds: 12,
     stageTitles: ['Baixando o app', 'Instalando', 'Preparando tudo', 'Finalizando'],
     stageLabels: ['Baixar', 'Instalar', 'Preparar'],
     installingBody: 'Só mais alguns instantes. Estamos deixando tudo pronto para você.',

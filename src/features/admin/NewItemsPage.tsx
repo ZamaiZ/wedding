@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FaAnglesDown, FaAnglesUp, FaCircleCheck, FaPlus, FaRotateLeft } from 'react-icons/fa6'
+import { FaAnglesDown, FaAnglesUp, FaCircleCheck, FaPlus, FaRotateLeft, FaTrash } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { MAX_DRAFTS, stateOf, useDraftItems } from '../../hooks/useDraftItems'
@@ -126,6 +126,11 @@ export function NewItemsPage() {
           <button type="button" className="add-card" onClick={d.addCard} disabled={d.drafts.length >= MAX_DRAFTS}>
             <FaPlus aria-hidden="true" /> Adicionar outro item
           </button>
+          {!pristine && (
+            <button type="button" className="discard-link" onClick={() => setConfirmDiscard(true)} disabled={publishing}>
+              <FaTrash aria-hidden="true" /> Descartar rascunho
+            </button>
+          )}
         </div>
       )}
 
@@ -140,11 +145,6 @@ export function NewItemsPage() {
           <button type="button" className="btn btn-primary" disabled={publishing || ready.length === 0 || uploading > 0} onClick={() => void publish()}>
             {publishing ? 'Publicando…' : `Publicar ${ready.length > 0 ? `(${ready.length})` : ''}`.trim()}
           </button>
-          {!pristine && (
-            <button type="button" className="btn btn-ghost" onClick={() => setConfirmDiscard(true)} disabled={publishing}>
-              Descartar rascunho
-            </button>
-          )}
         </div>
       )}
 

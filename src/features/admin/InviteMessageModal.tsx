@@ -62,7 +62,7 @@ export function InviteMessageModal({ template, onSave, onClose }: Props) {
         {MESSAGE_VARS.map((v) => (
           <button key={v} type="button" className="wa-chip" onClick={() => insert(v)}>
             <code>{v}</code>
-            <small>{v === '$nome' ? 'nome do convite' : 'link de acesso'}</small>
+            <span>{v === '$nome' ? 'Nome do convite' : 'Link de acesso'}</span>
           </button>
         ))}
         <span className="wa-count" aria-live="off">

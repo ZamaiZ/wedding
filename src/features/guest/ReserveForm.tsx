@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
 import { reserveItem } from '../../lib/api'
+import { useInviteContext } from '../access/InviteContext'
 import { reservationSchema } from '../../lib/schemas'
 import type { PublicItem } from '../../types'
 
@@ -15,6 +16,7 @@ const FAILURE: Record<string, string> = {
   conflict: 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?',
   rate_limited: 'Muitas tentativas. Aguarde um pouco e tente novamente.',
   invalid: 'Confira os dados e tente novamente.',
+  forbidden: 'Este convite não está mais valendo. Abra o link do seu convite de novo.',
   error: 'Algo deu errado do nosso lado. Tente novamente em instantes.',
 }
 
@@ -29,6 +31,7 @@ function maskPhone(raw: string): string {
 type Props = { item: PublicItem; onDone: () => void; onConflict: () => void; onCancel: () => void }
 
 export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
+  const { code } = useInviteContext()
   const [values, setValues] = useState({ name: '', email: '', phone: '' })
   const [consent, setConsent] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -45,6 +48,7 @@ export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
       name: values.name,
       email: values.email,
       phone: values.phone,
+      code,
       consent,
       website: '',
     })
@@ -65,6 +69,7 @@ export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
       name: parsed.data.name,
       email: parsed.data.email,
       phone: values.phone,
+      code,
       consent: true,
       website: '',
     })

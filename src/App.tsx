@@ -1,9 +1,11 @@
 import { AnimatePresence } from 'motion/react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
-import { Intro, readGuest } from './features/intro/Intro'
+import { AccessChecking, AccessPage } from './features/access/AccessPage'
+import { InviteProvider } from './features/access/InviteContext'
+import { Intro } from './features/intro/Intro'
 import { useIntroSeen } from './features/intro/useIntroSeen'
-import { useInviteLabel } from './hooks/useInviteLabel'
+import { useInvite } from './hooks/useInvite'
 import { ListPage } from './features/guest/ListPage'
 import { PrivacyPage } from './features/guest/PrivacyPage'
 
@@ -16,26 +18,23 @@ const Login = lazy(() => import('./features/admin/Login').then((m) => ({ default
 const ReservationsPage = lazy(() => import('./features/admin/ReservationsPage').then((m) => ({ default: m.ReservationsPage })))
 const InvitesPage = lazy(() => import('./features/admin/InvitesPage').then((m) => ({ default: m.InvitesPage })))
 
-function Home() {
+/** A abertura e a lista: só existem para quem chegou por um link de convite válido (já conferido em `InviteGate`). */
+function Opening({ label, onDenied }: { label: string; onDenied: () => void }) {
   const [seen, markSeen] = useIntroSeen()
   // 'first': a abertura da primeira visita; 'replay': o convidado voltou ao início (a lista fica montada por baixo e preserva o estado)
   const [intro, setIntro] = useState<'first' | 'replay' | null>(seen ? null : 'first')
-  // Link de convite (/c/<código>): o texto do envelope vem do banco; a abertura espera a resposta para não trocar "você" por outro texto no meio.
-  const { code } = useParams()
-  const invite = useInviteLabel(code)
-  const guest = invite.label || readGuest(window.location.search)
   return (
     <>
       {seen && (
         <div inert={intro === 'replay' ? true : undefined}>
-          <ListPage onReplay={() => setIntro('replay')} />
+          <ListPage onReplay={() => setIntro('replay')} onDenied={onDenied} />
         </div>
       )}
       <AnimatePresence>
-        {intro && invite.ready && (
+        {intro && (
           <Intro
             key={intro}
-            guest={guest}
+            guest={label}
             replay={intro === 'replay'}
             onDone={() => {
               markSeen()
@@ -48,12 +47,29 @@ function Home() {
   )
 }
 
+/** /c/<código>: confere o convite no banco antes de mostrar qualquer coisa. Sem convite válido, só a página de acesso. */
+function InviteGate() {
+  const { code = '' } = useParams()
+  const { invite, retry } = useInvite(code)
+  const [revoked, setRevoked] = useState(false)
+  const onDenied = useCallback(() => setRevoked(true), [])
+
+  if (revoked || invite.status === 'invalid') return <AccessPage reason="invalid" />
+  if (invite.status === 'unreachable') return <AccessPage reason="offline" onRetry={retry} />
+  if (invite.status === 'checking') return <AccessChecking />
+  return (
+    <InviteProvider code={code} label={invite.label}>
+      <Opening label={invite.label} onDenied={onDenied} />
+    </InviteProvider>
+  )
+}
+
 export default function App() {
   return (
     <Suspense fallback={<p role="status" className="admin-loading">Carregando…</p>}>
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/c/:code" element={<Home />} />
+      <Route path="/" element={<AccessPage reason="none" />} />
+      <Route path="/c/:code" element={<InviteGate />} />
       <Route path="/privacidade" element={<PrivacyPage />} />
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>
@@ -64,6 +80,7 @@ export default function App() {
         <Route path="reservas" element={<ReservationsPage />} />
         <Route path="convites" element={<InvitesPage />} />
       </Route>
+      <Route path="*" element={<AccessPage reason="none" />} />
     </Routes>
     </Suspense>
   )

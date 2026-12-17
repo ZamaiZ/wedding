@@ -1,0 +1,121 @@
+/* ============================================================
+   Página de acesso: o mesmo mundo da abertura (mesa de reboco, luz de janela, plantas, papel de algodão, lacre de cera).
+   Só transform e opacity se movem; nada de filtros animados nem canvas.
+   ============================================================ */
+.access {
+  position: relative; min-height: 100dvh; display: grid; place-items: center; overflow-x: hidden;
+  padding: 4.6rem 1rem 2.6rem; color: var(--ink);
+}
+
+/* ---------- cenário ---------- */
+.access-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.access-surface {
+  position: absolute; inset: 0; overflow: hidden; background-color: #d4c9b6;
+  background-image: radial-gradient(75% 62vh at 40% 56%, rgba(255, 251, 242, 0.8), rgba(255, 251, 242, 0) 74%), url('/img/intro/surface.webp');
+  background-size: auto, cover; background-position: 0 0, 50% 50%; background-repeat: no-repeat;
+  animation: access-fade 0.9s ease both;
+}
+/* luz de janela: deriva devagar em dois eixos com períodos que não se alinham */
+.access-gobo { position: absolute; inset: -44px; animation: access-gobo-x 61s ease-in-out infinite alternate; }
+.access-gobo b { position: absolute; inset: 0; display: block; background: url('/img/intro/gobo.webp') center / cover no-repeat; animation: access-gobo-y 47s ease-in-out infinite alternate, access-gobo-breathe 29s ease-in-out infinite alternate; }
+@keyframes access-gobo-x { from { transform: translate3d(-18px, 0, 0); } to { transform: translate3d(20px, 0, 0); } }
+@keyframes access-gobo-y { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(0, 12px, 0); } }
+@keyframes access-gobo-breathe { from { opacity: 0.82; } to { opacity: 1; } }
+@keyframes access-fade { from { opacity: 0; } }
+.access-vignette { position: absolute; inset: 0; background: radial-gradient(125% 98% at 50% 42%, transparent 50%, rgba(66, 52, 38, 0.34)); }
+
+/* plantas: o wrapper entra de fora do canto (translate) e segue o mouse (transform); a imagem balança (rotate) */
+.access-plant {
+  position: absolute; --fx: 0vw; --fy: 0vh;
+  transform: translate3d(calc(var(--px, 0) * var(--depth, 8) * -1px), calc(var(--py, 0) * var(--depth, 8) * -0.6px), 0);
+  transition: transform 0.9s var(--ease-out);
+  animation: access-plant-in 2s var(--ease-out) var(--d, 0.3s) both;
+}
+.access-plant img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; animation: access-sway var(--sway, 14s) ease-in-out infinite alternate; }
+@keyframes access-plant-in { from { opacity: 0; translate: var(--fx) var(--fy); } to { opacity: 1; translate: 0 0; } }
+@keyframes access-sway { from { rotate: -0.9deg; } to { rotate: 0.9deg; } }
+.p-gyps { top: -2%; left: -5%; width: clamp(220px, 34vw, 540px); --fx: -6vw; --fy: -4vh; }
+.p-gyps img { transform-origin: 0 0; --sway: 15s; }
+.p-plumes { top: -3%; right: -3%; width: clamp(150px, 22vw, 360px); --fx: 5vw; --fy: -6vh; }
+.p-plumes img { transform-origin: 100% 0; --sway: 11s; animation-direction: alternate-reverse; }
+.p-wheat { bottom: -4%; right: -4%; width: clamp(260px, 40vw, 640px); --fx: 7vw; --fy: 6vh; }
+.p-wheat img { transform-origin: 100% 100%; --sway: 17s; }
+.p-euc { bottom: -4%; left: -5%; width: clamp(240px, 38vw, 600px); --fx: -7vw; --fy: 6vh; }
+.p-euc img { transform-origin: 0 100%; --sway: 13s; animation-direction: alternate-reverse; }
+@media (max-aspect-ratio: 1/1) {
+  .p-gyps { width: 62vw; }
+  .p-plumes { width: 40vw; }
+  .p-wheat { width: 74vw; }
+  .p-euc { width: 68vw; }
+}
+
+/* ---------- peça central ---------- */
+.access-tilt { position: relative; z-index: 2; width: min(92vw, 31rem); animation: access-float 9s ease-in-out 2.4s infinite alternate; }
+@keyframes access-float { from { translate: 0 0; } to { translate: 0 -6px; } }
+/* inclinação com o mouse: só em quem tem ponteiro fino e aceita movimento (no toque nada fica em camada 3D, e o texto sai nítido) */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .access-tilt {
+    transform: perspective(1100px) rotateX(calc(var(--py, 0) * -1.4deg)) rotateY(calc(var(--px, 0) * 1.8deg));
+    transition: transform 0.9s var(--ease-out);
+  }
+}
+
+.access-card {
+  position: relative; width: 100%; padding: 3.7rem clamp(1.4rem, 6vw, 2.7rem) 1.9rem; text-align: center;
+  background: url('/img/intro/paper.webp') 0 0 / 420px 420px, radial-gradient(90% 70% at 28% 16%, #fffefb, #f7f3ec 62%, #ece7dc);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 44px 80px -32px rgba(43, 42, 40, 0.5), 0 16px 30px -18px rgba(43, 42, 40, 0.34);
+}
+.access-card::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(185, 163, 122, 0.6); pointer-events: none; }
+.access-card::after { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(185, 163, 122, 0.22); pointer-events: none; }
+.access-corner { position: absolute; z-index: 1; width: 7px; height: 7px; background: var(--gold); opacity: 0.85; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); pointer-events: none; }
+.c-tl { top: 4.5px; left: 4.5px; }
+.c-tr { top: 4.5px; right: 4.5px; }
+.c-bl { bottom: 4.5px; left: 4.5px; }
+.c-br { bottom: 4.5px; right: 4.5px; }
+/* reflexo que cruza o papel uma vez, depois que tudo se assenta */
+.access-sheen { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; pointer-events: none; }
+.access-sheen::after {
+  content: ''; position: absolute; top: -10%; bottom: -10%; left: 0; width: 55%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.5) 50%, transparent 80%);
+  translate: -130% 0; animation: access-sheen 2.2s var(--ease-out) 2.1s both;
+}
+@keyframes access-sheen { to { translate: 260% 0; } }
+
+/* lacre sobre a borda de cima */
+.access-seal { position: absolute; z-index: 3; left: 50%; top: -46px; width: 88px; height: 88px; margin-left: -44px; }
+.access-seal::before { content: ''; position: absolute; inset: 9%; border-radius: 50%; box-shadow: 0 12px 20px -6px rgba(43, 42, 40, 0.5); }
+.access-seal canvas { position: relative; }
+.access-ring, .access-burst { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; }
+.access-ring { inset: 4%; border: 1px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 14px rgba(185, 163, 122, 0.55); animation: access-ring 3.8s var(--ease-out) 2.6s infinite; }
+.access-burst { inset: 6%; border: 2px solid var(--gold); animation: access-burst 1.1s var(--ease-out) 1.3s both; }
+@keyframes access-ring { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes access-burst { 0% { transform: scale(0.85); opacity: 0.75; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* ---------- texto ---------- */
+.access-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; margin-top: 0.4rem; }
+.access-kicker { margin: 0.8rem 0 0.9rem; font: 400 0.72rem var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: var(--sage-deep); }
+.access-body h1 { margin: 0; max-width: 17ch; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.75rem, 6.4vw, 2.4rem); line-height: 1.16; color: var(--ink); text-wrap: balance; }
+.access-flourish { display: block; margin: 1.15rem 0 1.05rem; line-height: 0; color: var(--gold); }
+.access-text { margin: 0; max-width: 27ch; font-family: var(--font-display); font-style: italic; font-size: clamp(1.05rem, 3.8vw, 1.2rem); line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
+.access-note { margin: 1.05rem 0 0; max-width: 32ch; font: 400 0.8rem var(--font-sans); letter-spacing: 0.1em; line-height: 1.75; color: var(--sage-deep); }
+.access-retry { margin-top: 1.4rem; }
+.access-foot { width: 100%; margin: 1.7rem 0 0; padding-top: 1.1rem; border-top: 1px solid rgba(185, 163, 122, 0.4); font: 400 0.66rem var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold-deep); }
+
+/* ---------- verificando o convite ---------- */
+.access-checking { background: transparent; }
+.access-wait { position: relative; width: 72px; height: 72px; animation: access-fade 0.7s ease both; }
+.access-wait .access-ring { animation-delay: 0s; animation-duration: 2.6s; }
+.access-wait canvas { position: relative; display: block; }
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .access { padding-top: 3.8rem; }
+}
+
+/* movimento reduzido: tudo parado e já no lugar */
+@media (prefers-reduced-motion: reduce) {
+  .access-surface, .access-plant, .access-wait { animation: none; }
+  .access-gobo, .access-gobo b, .access-plant img, .access-tilt, .access-ring { animation: none; }
+  .access-sheen::after, .access-burst { display: none; }
+  .access-plant { transition: none; }
+}

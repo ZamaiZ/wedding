@@ -7,6 +7,8 @@ import { serviceClient } from './_lib/supabase.js'
 export type ReserveArgs = { itemId: string; name: string; phone: string; email: string }
 export type ReserveDeps = {
   rateLimit: (key: string, limit: number, windowSeconds: number) => Promise<boolean>
+  /** O código é de um convite que existe? Só quem chegou por um link válido pode reservar. */
+  inviteExists: (code: string) => Promise<boolean>
   reserve: (args: ReserveArgs) => Promise<'ok' | 'conflict'>
 }
 
@@ -21,11 +23,12 @@ export async function handleReserve(input: unknown, ctx: { ip: string; deps: Res
   }
   const parsed = reservationSchema.safeParse(input)
   if (!parsed.success) return fail(400, 'invalid')
-  const { itemId, name, phone, email } = parsed.data
+  const { itemId, name, phone, email, code } = parsed.data
 
   if (!(await deps.rateLimit(`reserve:${ip}`, 5, 3600))) return fail(429, 'rate_limited')
 
   try {
+    if (!(await deps.inviteExists(code))) return fail(403, 'forbidden')
     const result = await deps.reserve({ itemId, name, phone, email })
     return result === 'ok' ? { status: 200, body: { ok: true } } : fail(409, 'conflict')
   } catch {
@@ -35,6 +38,11 @@ export async function handleReserve(input: unknown, ctx: { ip: string; deps: Res
 
 const realDeps: ReserveDeps = {
   rateLimit,
+  inviteExists: async (code) => {
+    const { data, error } = await serviceClient().from('invites').select('id').eq('code', code).maybeSingle()
+    if (error) throw error
+    return data !== null
+  },
   reserve: async ({ itemId, name, phone, email }) => {
     const { data, error } = await serviceClient().rpc('reserve_item', {
       p_item_id: itemId,

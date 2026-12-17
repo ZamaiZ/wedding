@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
 import { siteConfig } from '../../config/site'
+import { useInviteContext } from '../access/InviteContext'
 import { BackButton } from '../intro/BackButton'
 import { sortItems } from '../../lib/sort'
 import type { PublicItem, SortMode } from '../../types'
@@ -15,13 +16,19 @@ import './guest.css'
 const TAKEN = 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
 type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
 
-export function ListPage({ onReplay }: { onReplay: () => void }) {
-  const { items, status, refetch } = useAvailableItems()
+export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
+  const { code } = useInviteContext()
+  const { items, status, refetch } = useAvailableItems(code)
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
   const [notice, setNotice] = useState<string | null>(null)
 
   const sorted = useMemo(() => sortItems(items, mode), [items, mode])
+
+  // O convite deixou de existir enquanto o convidado estava aqui: volta para a página de acesso.
+  useEffect(() => {
+    if (status === 'denied') onDenied()
+  }, [status, onDenied])
 
   // Item aberto (detalhe ou formulário) sumiu da lista: outra pessoa escolheu. Fecha e avisa com gentileza.
   useEffect(() => {

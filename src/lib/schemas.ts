@@ -15,6 +15,8 @@ export const reservationSchema = z.object({
       if (!n) ctx.addIssue({ code: 'custom', message: 'Telefone inválido' })
       return n ?? ''
     }),
+  /** Código do convite do link (/c/<código>): só quem chegou por um link válido pode reservar. */
+  code: z.string().regex(/^[a-z0-9]{6,32}$/),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
 })

@@ -238,6 +238,7 @@ table.data { width: 100%; border-collapse: collapse; }
 
 /* ---------- convites ---------- */
 .invite-new { margin-bottom: 1.4rem; display: grid; gap: 0.6rem; }
+.invite-new p { margin: 0; }
 .invite-new textarea { min-height: 128px; line-height: 1.55; }
 .invite-new-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .invite-warn { color: #7a5412; }

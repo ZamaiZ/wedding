@@ -27,6 +27,22 @@ export const siteConfig = {
     back: 'Voltar ao início',
     next: 'Continuar',
   },
+  // Página de acesso: aparece sem link de convite, com link inválido ou sem conexão (editar aqui; sem mexer na animação).
+  access: {
+    kicker: 'Convite pessoal',
+    // sem link
+    title: 'Acesse pelo link do seu convite',
+    body: 'Cada convite tem um link só seu. Abra a mensagem em que o enviamos e toque nele.',
+    note: 'Ainda não recebeu? Aguarde: em breve ele chega até você.',
+    // link com código que não existe
+    invalidTitle: 'Esse link não está valendo',
+    invalidBody: 'Confira se ele foi copiado por inteiro. Se continuar assim, fale com os noivos.',
+    // sem conexão
+    offlineTitle: 'Não conseguimos abrir agora',
+    offlineBody: 'Verifique sua conexão e tente de novo.',
+    retry: 'Tentar de novo',
+    checking: 'Abrindo o seu convite',
+  },
   privacyRetentionNote:
     'Seus dados ficam visíveis apenas para os noivos e são apagados depois do casamento.',
 } as const

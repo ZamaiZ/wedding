@@ -16,10 +16,11 @@ export type ReservationInput = {
   name: string
   phone: string
   email: string
+  code: string
   consent: true
   website?: string
 }
 
 export type ReserveResult =
   | { ok: true }
-  | { ok: false; reason: 'conflict' | 'invalid' | 'rate_limited' | 'error' }
+  | { ok: false; reason: 'conflict' | 'invalid' | 'forbidden' | 'rate_limited' | 'error' }

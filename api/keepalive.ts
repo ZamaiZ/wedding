@@ -19,7 +19,8 @@ export async function handleKeepalive(authHeader: string | undefined, ctx: { sec
 
 const realDeps: KeepaliveDeps = {
   ping: async () => {
-    const { error } = await anonClient().from('public_items').select('id').limit(1)
+    // Uma consulta simples ao banco (o código não existe, e tudo bem: devolve `null` sem erro).
+    const { error } = await anonClient().rpc('invite_label', { p_code: 'keepalive' })
     if (error) throw error
   },
 }

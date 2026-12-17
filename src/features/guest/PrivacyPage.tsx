@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { siteConfig } from '../../config/site'
 import './guest.css'
 
@@ -25,9 +24,14 @@ export function PrivacyPage() {
           <a href={siteConfig.contact.href}>{siteConfig.contact.label}</a>.
         </li>
       </ul>
-      <p>
-        <Link to="/">Voltar à lista</Link>
-      </p>
+      {/* O link do formulário abre esta página em outra aba: só há para onde voltar se houver histórico. */}
+      {window.history.length > 1 && (
+        <p>
+          <button type="button" className="link-btn" onClick={() => window.history.back()}>
+            Voltar
+          </button>
+        </p>
+      )}
     </main>
   )
 }

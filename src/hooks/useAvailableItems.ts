@@ -2,17 +2,23 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { PublicItem } from '../types'
 
-type Status = 'loading' | 'ready' | 'error'
-const COLUMNS = 'id,title,description,price_cents,images,video_url,source_url'
+type Status = 'loading' | 'ready' | 'error' | 'denied'
 
-/** Itens disponíveis + atualização em tempo real (canal Broadcast "items": só {item_id, status}). */
-export function useAvailableItems(): { items: PublicItem[]; status: Status; refetch: () => Promise<void> } {
+/**
+ * Itens disponíveis + atualização em tempo real (canal Broadcast "items": só {item_id, status}).
+ * A lista só sai do banco com o código de um convite válido; se o convite deixar de existir, o status vira 'denied'.
+ */
+export function useAvailableItems(code: string): { items: PublicItem[]; status: Status; refetch: () => Promise<void> } {
   const [items, setItems] = useState<PublicItem[]>([])
   const [status, setStatus] = useState<Status>('loading')
   const loaded = useRef(false)
 
   const refetch = useCallback(async () => {
-    const { data, error } = await supabase.from('public_items').select(COLUMNS)
+    const { data, error } = await supabase.rpc('available_items', { p_code: code })
+    if (error && error.code === '42501') {
+      setStatus('denied')
+      return
+    }
     if (error || !data) {
       if (!loaded.current) setStatus('error')
       return
@@ -20,7 +26,7 @@ export function useAvailableItems(): { items: PublicItem[]; status: Status; refe
     loaded.current = true
     setItems(data as PublicItem[])
     setStatus('ready')
-  }, [])
+  }, [code])
 
   useEffect(() => {
     void refetch()

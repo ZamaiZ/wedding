@@ -14,12 +14,6 @@ import './intro.css'
 type Step = 'invite' | 'frames'
 const IMAGES = ['/img/frame-davi-640.webp', '/img/frame-nicoly-640.webp', '/img/frame-casal-640.webp']
 
-/** Nome do convidado vindo de um link antigo (?para=Maria). Só texto: aparado, sem espaços repetidos e limitado a 60 caracteres. */
-export function readGuest(search: string): string {
-  const raw = new URLSearchParams(search).get('para') ?? ''
-  return raw.replace(/\s+/g, ' ').trim().slice(0, 60)
-}
-
 /** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. `guest` é o texto do convite ("Para: …"). */
 export function Intro({ onDone, guest = '', replay = false }: { onDone: () => void; guest?: string; replay?: boolean }) {
   const systemReduced = useReducedMotion() ?? false

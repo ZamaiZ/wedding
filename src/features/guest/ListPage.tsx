@@ -10,6 +10,7 @@ import type { PublicItem, SortMode } from '../../types'
 import { EmptyState } from './EmptyState'
 import { ItemCard } from './ItemCard'
 import { ItemModal } from './ItemModal'
+import { MediaViewer, viewerSlides } from './MediaViewer'
 import { ReserveForm } from './ReserveForm'
 import { SortSelect } from './SortSelect'
 import { ThanksModal } from './ThanksModal'
@@ -18,7 +19,7 @@ import './guest.css'
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 const NOTICE_MS = 9000
 const TAKEN ='Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
-type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
+type View = { kind: 'none' } | { kind: 'media'; item: PublicItem } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
 
 export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
   const { code } = useInviteContext()
@@ -70,7 +71,7 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
 
   // Item aberto (detalhe ou formulário) sumiu da lista: outra pessoa escolheu. Fecha e avisa com gentileza.
   useEffect(() => {
-    if ((view.kind === 'detail' || view.kind === 'form') && !submitting.current && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
+    if ((view.kind === 'media' || view.kind === 'detail' || view.kind === 'form') && !submitting.current && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
       setView({ kind: 'none' })
       setNotice(TAKEN)
     }
@@ -153,13 +154,22 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
           ) : (
             <ul className="grid" ref={grid}>
               {visible.map((item, i) => (
-                <ItemCard key={item.id} item={item} index={i} reorder={reordering} onOpen={(it) => setView({ kind: 'detail', item: it })} />
+                <ItemCard key={item.id} item={item} index={i} reorder={reordering} onOpen={(it) => setView({ kind: 'detail', item: it })} onZoom={(it) => setView({ kind: 'media', item: it })} />
               ))}
             </ul>
           )}
         </>
       )}
 
+      {view.kind === 'media' && (
+        <MediaViewer
+          slides={viewerSlides(view.item)}
+          start={0}
+          title={view.item.title}
+          onClose={() => setView({ kind: 'none' })}
+          onReserve={() => setView({ kind: 'detail', item: view.item })}
+        />
+      )}
       {view.kind === 'detail' && (
         <ItemModal item={view.item} onClose={() => setView({ kind: 'none' })} onReserve={(it) => setView({ kind: 'form', item: it })} />
       )}

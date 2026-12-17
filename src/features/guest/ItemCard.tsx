@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { FaGift } from 'react-icons/fa6'
 import type { PublicItem } from '../../types'
 
-type Props = { item: PublicItem; index: number; reorder: boolean; onOpen: (item: PublicItem) => void }
+type Props = { item: PublicItem; index: number; reorder: boolean; onOpen: (item: PublicItem) => void; onZoom: (item: PublicItem) => void }
 
 /** Cartão da lista. Ao mudar a ordem, desliza (mola) até o novo lugar; na troca de ordenação os primeiros partem primeiro, em onda. */
-export function ItemCard({ item, index, reorder, onOpen }: Props) {
+export function ItemCard({ item, index, reorder, onOpen, onZoom }: Props) {
   const image = item.images[0]
   const reduced = useReducedMotion() ?? false
   const [flying, setFlying] = useState(false)
@@ -28,9 +28,15 @@ export function ItemCard({ item, index, reorder, onOpen }: Props) {
       }}
     >
       <article className="card">
-        <div className="card-media">
-          {image ? <img src={image} alt="" loading="lazy" decoding="async" width={480} height={480} /> : <FaGift aria-hidden="true" />}
-        </div>
+        {image ? (
+          <button type="button" className="card-media card-media-btn" aria-label={`Ampliar foto: ${item.title}`} onClick={() => onZoom(item)}>
+            <img src={image} alt="" loading="lazy" decoding="async" width={480} height={480} />
+          </button>
+        ) : (
+          <div className="card-media">
+            <FaGift aria-hidden="true" />
+          </div>
+        )}
         <h3 className="card-title">{item.title}</h3>
         <button type="button" className="btn btn-primary card-cta" aria-label={`Presentear: ${item.title}`} onClick={() => onOpen(item)}>
           Presentear

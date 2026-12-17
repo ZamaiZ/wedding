@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FaWhatsapp } from 'react-icons/fa6'
+import { FaChevronDown, FaDownload, FaGift, FaWhatsapp } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
 import { downloadCsv, toCsv } from '../../lib/csv'
 import { formatPhoneBR } from '../../lib/phone'
 import { supabase } from '../../lib/supabase'
+import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
 type Reservation = {
@@ -23,6 +24,7 @@ export function ReservationsPage() {
   const [rows, setRows] = useState<Reservation[] | null>(null)
   const [releasing, setReleasing] = useState<Reservation | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [showHistory, setShowHistory] = useState(false)
 
   const load = useCallback(async () => {
     const { data, error: err } = await supabase
@@ -57,82 +59,142 @@ export function ReservationsPage() {
     )
   }
 
-  if (rows === null) return <p role="status">{error ?? 'Carregando…'}</p>
-  const active = rows.filter((r) => !r.released_at)
-  const history = rows.filter((r) => r.released_at)
+  const active = (rows ?? []).filter((r) => !r.released_at)
+  const history = (rows ?? []).filter((r) => r.released_at)
 
   return (
-    <section className="admin">
-      <h2>Reservas</h2>
-      {error && <p role="alert" className="form-alert">{error}</p>}
-      {rows.length === 0 && <p>Nenhuma reserva ainda. Quando alguém escolher um presente, ele aparece aqui na hora.</p>}
-      {rows.length > 0 && (
-        <div className="admin-actions">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv}>Exportar CSV</button>
-        </div>
+    <>
+      <PageHeader
+        title="Reservas"
+        subtitle={rows ? `${active.length} ${active.length === 1 ? 'ativa' : 'ativas'}${history.length ? ` · ${history.length} no histórico` : ''}` : undefined}
+        actions={
+          rows && rows.length > 0 ? (
+            <button type="button" className="btn btn-ghost" onClick={exportCsv}>
+              <FaDownload aria-hidden="true" /> Exportar CSV
+            </button>
+          ) : undefined
+        }
+      />
+      {error && (
+        <p role="alert" className="form-alert">
+          {error}
+        </p>
       )}
 
-      {active.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Item</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Quando</th><th /></tr>
-            </thead>
-            <tbody>
-              {active.map((r) => (
-                <tr key={r.id}>
-                  <td>{titleOf(r)}</td>
-                  <td>{r.guest_name}</td>
-                  <td>
-                    {formatPhoneBR(r.guest_phone)}{' '}
-                    <a href={`https://wa.me/${r.guest_phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${r.guest_name}`}>
-                      <FaWhatsapp aria-hidden="true" />
-                    </a>
-                  </td>
-                  <td>{r.guest_email}</td>
-                  <td>{when(r.created_at)}</td>
-                  <td>
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReleasing(r)}>Liberar item</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {rows === null ? (
+        <Skeleton rows={4} />
+      ) : rows.length === 0 ? (
+        <div className="panel">
+          <EmptyState Icon={FaGift} title="Nenhuma reserva ainda">
+            Quando alguém escolher um presente, ele aparece aqui na hora.
+          </EmptyState>
         </div>
-      )}
-
-      {history.length > 0 && (
+      ) : (
         <>
-          <h2 style={{ marginTop: '2rem' }}>Histórico</h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Item</th><th>Nome</th><th>E-mail</th><th>Reservado</th><th>Liberado</th></tr>
-              </thead>
-              <tbody>
-                {history.map((r) => (
-                  <tr key={r.id}>
-                    <td>{titleOf(r)}</td><td>{r.guest_name}</td><td>{r.guest_email}</td><td>{when(r.created_at)}</td><td>{when(r.released_at!)}</td>
+          {active.length === 0 ? (
+            <div className="panel">
+              <EmptyState Icon={FaGift} title="Nenhuma reserva ativa">
+                Todas as reservas foram liberadas. Veja o histórico abaixo.
+              </EmptyState>
+            </div>
+          ) : (
+            <div className="panel table-card">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Convidado</th>
+                    <th>Contato</th>
+                    <th>Quando</th>
+                    <th className="col-actions">
+                      <span className="visually-hidden">Ações</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {active.map((r) => (
+                    <tr key={r.id}>
+                      <td className="col-title">
+                        <b>{titleOf(r)}</b>
+                      </td>
+                      <td data-label="Convidado">{r.guest_name}</td>
+                      <td data-label="Contato">
+                        <span className="contact">
+                          <span>{formatPhoneBR(r.guest_phone)}</span>
+                          <a className="icon-btn is-whats" href={`https://wa.me/${r.guest_phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${r.guest_name}`}>
+                            <FaWhatsapp aria-hidden="true" />
+                          </a>
+                        </span>
+                        <small className="muted">{r.guest_email}</small>
+                      </td>
+                      <td data-label="Quando">{when(r.created_at)}</td>
+                      <td className="col-actions">
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReleasing(r)}>
+                          Liberar item
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {history.length > 0 && (
+            <section className="history">
+              <button type="button" className="history-toggle" aria-expanded={showHistory} onClick={() => setShowHistory((s) => !s)}>
+                <FaChevronDown aria-hidden="true" /> Histórico ({history.length})
+              </button>
+              {showHistory && (
+                <div className="panel table-card">
+                  <table className="data">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Convidado</th>
+                        <th>Reservado</th>
+                        <th>Liberado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((r) => (
+                        <tr key={r.id}>
+                          <td className="col-title">
+                            <b>{titleOf(r)}</b>
+                          </td>
+                          <td data-label="Convidado">
+                            {r.guest_name}
+                            <small className="muted">{r.guest_email}</small>
+                          </td>
+                          <td data-label="Reservado">{when(r.created_at)}</td>
+                          <td data-label="Liberado">{when(r.released_at!)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
         </>
       )}
 
       {releasing && (
-        <Modal onClose={() => setReleasing(null)} labelledBy="release-title">
+        <Modal onClose={() => setReleasing(null)} labelledBy="release-title" className="admin-app admin-modal">
           <h2 id="release-title">Liberar este item?</h2>
           <p>
             “{titleOf(releasing)}” volta para a lista e a reserva de {releasing.guest_name} fica no histórico.
           </p>
-          <div className="form-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setReleasing(null)}>Cancelar</button>
-            <button type="button" className="btn btn-primary" data-autofocus onClick={() => void release()}>Confirmar</button>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setReleasing(null)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn-primary" data-autofocus onClick={() => void release()}>
+              Confirmar
+            </button>
           </div>
         </Modal>
       )}
-    </section>
+    </>
   )
 }

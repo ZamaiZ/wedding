@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { FaCheck, FaCircleCheck } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { extractLinks, MAX_URLS, parseUrlLines } from '../../lib/extractClient'
 import { parsePriceToCents } from '../../lib/price'
 import { supabase } from '../../lib/supabase'
 import type { ExtractedItem } from '../../types'
 import { centsToText, ReviewCard, type Draft } from './ReviewCard'
+import { EmptyState, PageHeader } from './ui'
 import './admin.css'
 
 type Phase = 'input' | 'reading' | 'review' | 'done'
@@ -72,13 +74,24 @@ export function ImportPage() {
     setPhase('input')
   }
 
+  const stepNo = phase === 'input' || phase === 'reading' ? 1 : phase === 'review' ? 2 : 3
+  const pct = progress[1] > 0 ? Math.round((progress[0] / progress[1]) * 100) : 0
+
   return (
-    <section className="admin">
-      <h2>Importar links</h2>
+    <>
+      <PageHeader title="Importar links" subtitle="Cole os links das lojas, revise e publique na lista." />
+      <ol className="steps" aria-label="Etapas">
+        {['Colar links', 'Revisar', 'Publicado'].map((label, i) => (
+          <li key={label} className={stepNo === i + 1 ? 'is-current' : stepNo > i + 1 ? 'is-done' : ''} aria-current={stepNo === i + 1 ? 'step' : undefined}>
+            <span className="step-dot">{stepNo > i + 1 ? <FaCheck aria-hidden="true" /> : i + 1}</span>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ol>
 
       {(phase === 'input' || phase === 'reading') && (
-        <>
-          <label>
+        <div className="panel pad">
+          <label className="form-field">
             <span>Links dos produtos (um por linha)</span>
             <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="https://www.mercadolivre.com.br/…&#10;https://www.amazon.com.br/…" disabled={phase === 'reading'} />
           </label>
@@ -86,13 +99,22 @@ export function ImportPage() {
             {urls.length} link{urls.length === 1 ? '' : 's'} válido{urls.length === 1 ? '' : 's'}
             {invalid.length > 0 && ` · ${invalid.length} linha(s) ignorada(s) por não ser um link http(s)`}
           </p>
-          {tooMany && <p role="alert" className="form-alert">Máximo de {MAX_URLS} links por vez. Remova alguns e envie o restante depois.</p>}
+          {tooMany && (
+            <p role="alert" className="form-alert">
+              Máximo de {MAX_URLS} links por vez. Remova alguns e envie o restante depois.
+            </p>
+          )}
+          {phase === 'reading' && (
+            <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Lendo links">
+              <span style={{ width: `${pct}%` }} />
+            </div>
+          )}
           <div className="admin-actions">
             <button type="button" className="btn btn-primary" disabled={urls.length === 0 || tooMany || phase === 'reading'} onClick={() => void read()}>
               {phase === 'reading' ? `Lendo… ${progress[0]} de ${progress[1]}` : 'Ler links'}
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {phase === 'review' && (
@@ -103,27 +125,29 @@ export function ImportPage() {
               <ReviewCard key={d.key} draft={d} onChange={(patch) => setDrafts((all) => all.map((x) => (x.key === d.key ? { ...x, ...patch } : x)))} />
             ))}
           </div>
-          {error && <p role="alert" className="form-alert">{error}</p>}
-          <div className="admin-actions" style={{ marginTop: '1rem' }}>
+          {error && (
+            <p role="alert" className="form-alert">
+              {error}
+            </p>
+          )}
+          <div className="admin-actions sticky-actions">
             <button type="button" className="btn btn-primary" disabled={publishing || selected.length === 0 || missingPriceUnconfirmed} onClick={() => void publish()}>
               {publishing ? 'Publicando…' : `Publicar selecionados (${selected.length})`}
             </button>
-            <button type="button" className="btn btn-ghost" onClick={reset}>Começar de novo</button>
+            <button type="button" className="btn btn-ghost" onClick={reset}>
+              Começar de novo
+            </button>
           </div>
         </>
       )}
 
       {phase === 'done' && (
-        <div role="status">
-          <p>
-            {published} {published === 1 ? 'item publicado' : 'itens publicados'} com sucesso.
-          </p>
-          <div className="admin-actions">
-            <Link className="btn btn-primary" to="/admin/itens">Ver itens</Link>
-            <button type="button" className="btn btn-ghost" onClick={reset}>Importar mais</button>
-          </div>
+        <div className="panel" role="status">
+          <EmptyState Icon={FaCircleCheck} title={`${published} ${published === 1 ? 'item publicado' : 'itens publicados'}`} action={<div className="admin-actions center"><Link className="btn btn-primary" to="/admin/itens">Ver itens</Link><button type="button" className="btn btn-ghost" onClick={reset}>Importar mais</button></div>}>
+            Os presentes já aparecem na lista dos convidados.
+          </EmptyState>
         </div>
       )}
-    </section>
+    </>
   )
 }

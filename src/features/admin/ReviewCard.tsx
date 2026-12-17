@@ -63,15 +63,15 @@ export function ReviewCard({ draft, onChange }: { draft: Draft; onChange: (patch
         </p>
       )}
 
-      <label>
+      <label className="form-field">
         <span>Título</span>
         <input type="text" maxLength={200} value={draft.title} onChange={(e) => onChange({ title: e.target.value })} />
       </label>
-      <label>
+      <label className="form-field">
         <span>Descrição</span>
         <textarea maxLength={2000} value={draft.description} onChange={(e) => onChange({ description: e.target.value })} />
       </label>
-      <label>
+      <label className="form-field">
         <span>Preço (R$)</span>
         <input type="text" inputMode="decimal" placeholder="ex.: 1.299,90" value={draft.priceText} onChange={(e) => onChange({ priceText: e.target.value })} />
       </label>

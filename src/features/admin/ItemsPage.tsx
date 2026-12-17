@@ -1,14 +1,24 @@
-import { useCallback, useEffect, useState } from 'react'
-import { FaPen, FaTrash } from 'react-icons/fa6'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { FaBoxOpen, FaMagnifyingGlass, FaPen, FaPlus, FaTrash } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { formatBRL } from '../../lib/format'
 import { parsePriceToCents } from '../../lib/price'
 import { supabase } from '../../lib/supabase'
 import { centsToText } from './ReviewCard'
+import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
 type Item = { id: string; title: string; description: string | null; price_cents: number | null; images: string[]; status: 'available' | 'reserved' }
+type Filter = 'all' | 'available' | 'reserved'
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Todos' },
+  { id: 'available', label: 'Disponíveis' },
+  { id: 'reserved', label: 'Reservados' },
+]
+/** Minúsculas e sem acento, para a busca achar "Cafe" em "Café". */
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export function ItemsPage() {
   const [items, setItems] = useState<Item[] | null>(null)
@@ -16,6 +26,8 @@ export function ItemsPage() {
   const [deleting, setDeleting] = useState<Item | null>(null)
   const [form, setForm] = useState({ title: '', description: '', price: '' })
   const [error, setError] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
 
   const load = useCallback(async () => {
     const { data, error: err } = await supabase.from('items').select('id,title,description,price_cents,images,status').order('title')
@@ -32,6 +44,11 @@ export function ItemsPage() {
       .subscribe()
     return () => void supabase.removeChannel(ch)
   }, [load])
+
+  const shown = useMemo(() => {
+    const q = plain(query.trim())
+    return (items ?? []).filter((i) => (filter === 'all' || i.status === filter) && (!q || plain(i.title).includes(q)))
+  }, [items, query, filter])
 
   function startEdit(it: Item) {
     setForm({ title: it.title, description: it.description ?? '', price: centsToText(it.price_cents) })
@@ -57,70 +74,143 @@ export function ItemsPage() {
     await load()
   }
 
-  if (items === null) return <p role="status">{error ?? 'Carregando…'}</p>
+  const available = (items ?? []).filter((i) => i.status === 'available').length
+  const importButton = (
+    <Link className="btn btn-primary" to="/admin/importar">
+      <FaPlus aria-hidden="true" /> Importar links
+    </Link>
+  )
 
   return (
-    <section className="admin">
-      <h2>Itens</h2>
-      {error && <p role="alert" className="form-alert">{error}</p>}
-      <div className="admin-actions">
-        <Link className="btn btn-primary btn-sm" to="/admin/importar">Importar links</Link>
-        <span className="admin-note">{items.length} item(ns), {items.filter((i) => i.status === 'available').length} disponível(is)</span>
-      </div>
-      {items.length === 0 ? (
-        <p>Nenhum item ainda. Use “Importar links” para começar.</p>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th /><th>Título</th><th>Preço</th><th>Situação</th><th /></tr>
-            </thead>
-            <tbody>
-              {items.map((it) => (
-                <tr key={it.id}>
-                  <td>{it.images[0] && <img src={it.images[0]} alt="" width={48} height={48} style={{ objectFit: 'cover', borderRadius: 8 }} />}</td>
-                  <td>{it.title}</td>
-                  <td>{it.price_cents != null ? formatBRL(it.price_cents) : '—'}</td>
-                  <td>{it.status === 'reserved' ? <span className="badge badge-warn">Reservado</span> : <span className="badge badge-ok">Disponível</span>}</td>
-                  <td>
-                    <div className="row-actions">
-                      <button type="button" className="btn btn-ghost btn-sm" aria-label={`Editar ${it.title}`} onClick={() => startEdit(it)}><FaPen aria-hidden="true" /></button>
-                      <button type="button" className="btn btn-ghost btn-sm" aria-label={`Excluir ${it.title}`} onClick={() => setDeleting(it)}><FaTrash aria-hidden="true" /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <>
+      <PageHeader
+        title="Itens"
+        subtitle={items ? `${items.length} ${items.length === 1 ? 'item' : 'itens'} · ${available} ${available === 1 ? 'disponível' : 'disponíveis'}` : undefined}
+        actions={importButton}
+      />
+      {error && (
+        <p role="alert" className="form-alert">
+          {error}
+        </p>
+      )}
+
+      {items === null ? (
+        <Skeleton rows={5} />
+      ) : items.length === 0 ? (
+        <div className="panel">
+          <EmptyState Icon={FaBoxOpen} title="Nenhum item ainda" action={importButton}>
+            Use “Importar links” para trazer os presentes das lojas.
+          </EmptyState>
         </div>
+      ) : (
+        <>
+          <div className="filters">
+            <label className="search">
+              <FaMagnifyingGlass aria-hidden="true" />
+              <input type="search" placeholder="Buscar item" aria-label="Buscar item" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </label>
+            <div className="chips" role="group" aria-label="Filtrar por situação">
+              {FILTERS.map((f) => (
+                <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {shown.length === 0 ? (
+            <div className="panel">
+              <EmptyState Icon={FaMagnifyingGlass} title="Nada encontrado">
+                Tente outro nome ou mude o filtro.
+              </EmptyState>
+            </div>
+          ) : (
+            <div className="panel table-card">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th className="col-photo">
+                      <span className="visually-hidden">Foto</span>
+                    </th>
+                    <th>Título</th>
+                    <th>Preço</th>
+                    <th>Situação</th>
+                    <th className="col-actions">
+                      <span className="visually-hidden">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((it) => (
+                    <tr key={it.id} className="has-photo">
+                      <td className="col-photo">{it.images[0] ? <img src={it.images[0]} alt="" width={56} height={56} loading="lazy" /> : <span className="photo-empty" aria-hidden="true" />}</td>
+                      <td className="col-title">
+                        <b>{it.title}</b>
+                      </td>
+                      <td data-label="Preço">{it.price_cents != null ? formatBRL(it.price_cents) : '—'}</td>
+                      <td data-label="Situação">{it.status === 'reserved' ? <span className="badge badge-warn">Reservado</span> : <span className="badge badge-ok">Disponível</span>}</td>
+                      <td className="col-actions">
+                        <div className="row-actions">
+                          <button type="button" className="icon-btn" aria-label={`Editar ${it.title}`} onClick={() => startEdit(it)}>
+                            <FaPen aria-hidden="true" />
+                          </button>
+                          <button type="button" className="icon-btn is-danger" aria-label={`Excluir ${it.title}`} onClick={() => setDeleting(it)}>
+                            <FaTrash aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
       )}
 
       {editing && (
-        <Modal onClose={() => setEditing(null)} labelledBy="edit-title">
+        <Modal onClose={() => setEditing(null)} labelledBy="edit-title" className="admin-app admin-modal">
           <h2 id="edit-title">Editar item</h2>
-          <div className="reserve-form admin">
-            <label><span>Título</span><input type="text" maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} data-autofocus /></label>
-            <label><span>Descrição</span><textarea maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-            <label><span>Preço (R$)</span><input type="text" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
-            <div className="form-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>Cancelar</button>
-              <button type="button" className="btn btn-primary" onClick={() => void save()}>Salvar</button>
+          <div className="form-grid">
+            <label>
+              <span>Título</span>
+              <input type="text" maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} data-autofocus />
+            </label>
+            <label>
+              <span>Descrição</span>
+              <textarea maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            </label>
+            <label>
+              <span>Preço (R$)</span>
+              <input type="text" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+            </label>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>
+                Cancelar
+              </button>
+              <button type="button" className="btn btn-primary" onClick={() => void save()}>
+                Salvar
+              </button>
             </div>
           </div>
         </Modal>
       )}
 
       {deleting && (
-        <Modal onClose={() => setDeleting(null)} labelledBy="del-title">
+        <Modal onClose={() => setDeleting(null)} labelledBy="del-title" className="admin-app admin-modal">
           <h2 id="del-title">Excluir item?</h2>
           <p>“{deleting.title}” será removido da lista. Isso não pode ser desfeito.</p>
           {deleting.status === 'reserved' && <p className="form-alert">Este item já foi escolhido: a reserva também será apagada.</p>}
-          <div className="form-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setDeleting(null)}>Cancelar</button>
-            <button type="button" className="btn btn-danger" data-autofocus onClick={() => void remove()}>Excluir</button>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setDeleting(null)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn-danger" data-autofocus onClick={() => void remove()}>
+              Excluir
+            </button>
           </div>
         </Modal>
       )}
-    </section>
+    </>
   )
 }

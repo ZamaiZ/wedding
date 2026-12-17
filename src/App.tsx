@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'motion/react'
 import { lazy, Suspense, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { Intro } from './features/intro/Intro'
 import { useIntroSeen } from './features/intro/useIntroSeen'
 import { ListPage } from './features/guest/ListPage'
@@ -8,6 +8,7 @@ import { PrivacyPage } from './features/guest/PrivacyPage'
 
 // O painel é usado por 2 pessoas: fica fora do pacote que os convidados baixam.
 const AdminLayout = lazy(() => import('./features/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
+const DashboardPage = lazy(() => import('./features/admin/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 const ImportPage = lazy(() => import('./features/admin/ImportPage').then((m) => ({ default: m.ImportPage })))
 const ItemsPage = lazy(() => import('./features/admin/ItemsPage').then((m) => ({ default: m.ItemsPage })))
 const Login = lazy(() => import('./features/admin/Login').then((m) => ({ default: m.Login })))
@@ -48,7 +49,7 @@ export default function App() {
       <Route path="/privacidade" element={<PrivacyPage />} />
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<Navigate to="itens" replace />} />
+        <Route index element={<DashboardPage />} />
         <Route path="itens" element={<ItemsPage />} />
         <Route path="importar" element={<ImportPage />} />
         <Route path="reservas" element={<ReservationsPage />} />

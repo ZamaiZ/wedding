@@ -40,14 +40,16 @@ export function Guard({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  if (state === 'loading') return <p className="admin-loading" role="status">Carregando…</p>
+  if (state === 'loading') return <p className="admin-app admin-loading" role="status">Carregando…</p>
   if (state === 'anon') return <Navigate to="/admin/login" replace />
   if (state === 'denied')
     return (
-      <main className="admin-center">
-        <h1>Acesso negado</h1>
-        <p>Este e-mail não tem permissão para acessar o painel.</p>
-        <a href="/">Voltar ao site</a>
+      <main className="admin-app auth-page">
+        <div className="auth-card">
+          <h1>Acesso negado</h1>
+          <p className="auth-sub">Este e-mail não tem permissão para acessar o painel.</p>
+          <a className="btn btn-ghost btn-block" href="/">Voltar ao site</a>
+        </div>
       </main>
     )
   return <>{children}</>

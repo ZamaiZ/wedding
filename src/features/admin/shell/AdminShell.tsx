@@ -1,0 +1,71 @@
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { supabase } from '../../../lib/supabase'
+import { MobileDock } from './MobileDock'
+import { Sidebar } from './Sidebar'
+
+const KEY = 'admin-sidebar'
+
+/** Casca do painel: sidebar recolhível no desktop, dock flutuante com gaveta no celular. Só renderiza depois do Guard. */
+export function AdminShell() {
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
+  const [email, setEmail] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    void supabase.auth.getSession().then(({ data }) => alive && setEmail(data.session?.user.email ?? ''))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem(KEY, collapsed ? 'collapsed' : 'open')
+  }, [collapsed])
+
+  // Ctrl/Cmd + B recolhe e expande o menu lateral
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setCollapsed((c) => !c)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // trocou de área: volta ao topo (sem roubar o foco na primeira carga)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    window.scrollTo(0, 0)
+    main.current?.focus({ preventScroll: true })
+  }, [pathname])
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    navigate('/admin/login')
+  }
+
+  return (
+    <div className={`admin-app admin-shell ${collapsed ? 'is-collapsed' : ''}`}>
+      <a className="skip-link" href="#admin-main">
+        Ir para o conteúdo
+      </a>
+      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} email={email} onSignOut={() => void signOut()} />
+      <main id="admin-main" ref={main} tabIndex={-1} className="admin-main">
+        <div className="admin-page">
+          <Outlet />
+        </div>
+      </main>
+      <MobileDock email={email} onSignOut={() => void signOut()} />
+    </div>
+  )
+}

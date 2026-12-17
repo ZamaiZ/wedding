@@ -23,9 +23,18 @@ const FAILURE: Record<string, string> = {
 }
 
 /** `phone` é o WhatsApp do convite (já com máscara), se houver. */
-type Props = { item: PublicItem; phone?: string; onDone: () => void; onConflict: () => void; onCancel: () => void }
+/** crypto.randomUUID só existe em contexto seguro (https/localhost); sem ele, a chave vem de números aleatórios no mesmo formato. */
+function newKey(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = crypto.getRandomValues(new Uint8Array(1))[0] & 15
+    return (c === 'x' ? r : (r & 3) | 8).toString(16)
+  })
+}
 
-export function ReserveForm({ item, phone = '', onDone, onConflict, onCancel }: Props) {
+type Props = { item: PublicItem; phone?: string; onSubmitting?: (pending: boolean) => void; onDone: () => void; onConflict: () => void; onCancel: () => void }
+
+export function ReserveForm({ item, phone = '', onSubmitting, onDone, onConflict, onCancel }: Props) {
   const { code, label } = useInviteContext()
   // Nome (texto do convite) e telefone (WhatsApp do convite) já vêm preenchidos; só o e-mail, opcional, fica para o convidado.
   const [values, setValues] = useState({ name: label, email: '', phone })
@@ -40,6 +49,8 @@ export function ReserveForm({ item, phone = '', onDone, onConflict, onCancel }: 
   const [failure, setFailure] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const inFlight = useRef(false)
+  // uma chave por formulário aberto: reenviar a mesma tentativa (resposta perdida, duplo toque) nunca duplica nem acusa conflito falso
+  const [attemptKey] = useState(newKey)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -66,6 +77,7 @@ export function ReserveForm({ item, phone = '', onDone, onConflict, onCancel }: 
     setErrors({})
     inFlight.current = true
     setPending(true)
+    onSubmitting?.(true)
     const result = await reserveItem({
       itemId: item.id,
       name: parsed.data.name,
@@ -74,9 +86,11 @@ export function ReserveForm({ item, phone = '', onDone, onConflict, onCancel }: 
       code,
       consent: true,
       website: '',
+      idempotencyKey: attemptKey,
     })
     inFlight.current = false
     setPending(false)
+    onSubmitting?.(false)
     if (result.ok) return onDone()
     setFailure(FAILURE[result.reason] ?? FAILURE.error)
     if (result.reason === 'conflict') onConflict()

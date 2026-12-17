@@ -20,6 +20,8 @@ export type ReservationInput = {
   code: string
   consent: true
   website?: string
+  /** Chave da tentativa: reenvio da mesma tentativa é idempotente. */
+  idempotencyKey?: string
 }
 
 export type ReserveResult =

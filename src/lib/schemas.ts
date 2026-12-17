@@ -24,6 +24,8 @@ export const reservationSchema = z.object({
     }),
   /** Código do convite do link (/c/<código>): só quem chegou por um link válido pode reservar. */
   code: z.string().regex(/^[a-z0-9]{6,32}$/),
+  /** Chave da tentativa (uma por formulário aberto): reenviar a mesma tentativa nunca duplica nem acusa conflito falso. */
+  idempotencyKey: z.string().uuid().optional(),
   consent: z.literal(true),
   website: z.string().max(0).optional(),
 })

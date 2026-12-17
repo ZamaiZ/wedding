@@ -8,7 +8,7 @@ type Status = 'loading' | 'ready' | 'error' | 'denied'
  * Itens disponíveis + atualização em tempo real (canal Broadcast "items": só {item_id, status}).
  * A lista só sai do banco com o código de um convite válido; se o convite deixar de existir, o status vira 'denied'.
  */
-export function useAvailableItems(code: string): { items: PublicItem[]; status: Status; refetch: () => Promise<void> } {
+export function useAvailableItems(code: string): { items: PublicItem[]; status: Status; refetch: () => Promise<void>; markTaken: (id: string) => void } {
   const [items, setItems] = useState<PublicItem[]>([])
   const [status, setStatus] = useState<Status>('loading')
   const loaded = useRef(false)
@@ -51,5 +51,14 @@ export function useAvailableItems(code: string): { items: PublicItem[]; status: 
     }
   }, [refetch])
 
-  return { items, status, refetch }
+  /** Tira o item da lista na hora (alguém levou antes) e confere com o banco em seguida. */
+  const markTaken = useCallback(
+    (id: string) => {
+      setItems((prev) => prev.filter((i) => i.id !== id))
+      void refetch()
+    },
+    [refetch],
+  )
+
+  return { items, status, refetch, markTaken }
 }

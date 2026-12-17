@@ -3,6 +3,8 @@ import { useBackClose } from './useBackClose'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+const openDialogs: HTMLElement[] = [] // diálogos empilhados: só o do topo trata o teclado
+
 /** Comportamento de diálogo acessível: foco preso dentro de `ref`, Esc fecha, devolve o foco e trava o scroll do fundo. */
 export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const onCloseRef = useRef(onClose)
@@ -16,7 +18,9 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
     document.body.style.overflow = 'hidden'
     ;(node.querySelector<HTMLElement>('[data-autofocus]') ?? node.querySelector<HTMLElement>(FOCUSABLE) ?? node).focus()
 
+    openDialogs.push(node)
     const onKey = (e: KeyboardEvent) => {
+      if (openDialogs[openDialogs.length - 1] !== node) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         onCloseRef.current()
@@ -39,6 +43,8 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
+      const i = openDialogs.indexOf(node)
+      if (i >= 0) openDialogs.splice(i, 1)
       document.body.style.overflow = overflow
       previous?.focus?.()
     }

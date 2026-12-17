@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
+import { FaGift, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
 import { useInvitePhone } from '../../hooks/useInvitePhone'
 import { siteConfig } from '../../config/site'
@@ -16,16 +16,24 @@ import { ThanksModal } from './ThanksModal'
 import './guest.css'
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const NOTICE_MS = 9000
 const TAKEN ='Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
 type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
 
 export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
   const { code } = useInviteContext()
-  const { items, status, refetch } = useAvailableItems(code)
+  const { items, status, refetch, markTaken } = useAvailableItems(code)
   const invitePhone = useInvitePhone(code)
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
   const [notice, setNotice] = useState<string | null>(null)
+  const submitting = useRef(false) // reserva em andamento: o item sumir da lista nesse intervalo pode ser a nossa própria reserva
+  // o aviso some sozinho
+  useEffect(() => {
+    if (!notice) return
+    const id = window.setTimeout(() => setNotice(null), NOTICE_MS)
+    return () => window.clearTimeout(id)
+  }, [notice])
 
   const grid = useRef<HTMLUListElement>(null)
   const [reordering, setReordering] = useState(false)
@@ -62,7 +70,7 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
 
   // Item aberto (detalhe ou formulário) sumiu da lista: outra pessoa escolheu. Fecha e avisa com gentileza.
   useEffect(() => {
-    if ((view.kind === 'detail' || view.kind === 'form') && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
+    if ((view.kind === 'detail' || view.kind === 'form') && !submitting.current && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
       setView({ kind: 'none' })
       setNotice(TAKEN)
     }
@@ -87,17 +95,6 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
         </svg>
         <p className="lede">Escolha com carinho. Quando você escolhe um presente, ele sai da lista para os outros convidados.</p>
       </header>
-
-      <div role="status" className="notice-slot">
-        {notice && (
-          <p className="notice">
-            {notice}{' '}
-            <button type="button" className="link-btn" onClick={() => setNotice(null)}>
-              Entendi
-            </button>
-          </p>
-        )}
-      </div>
 
       {status === 'loading' && (
         <ul className="grid" aria-busy="true" aria-label="Carregando presentes">
@@ -172,13 +169,26 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
           phone={invitePhone}
           onCancel={() => setView({ kind: 'detail', item: view.item })}
           onDone={() => setView({ kind: 'thanks' })}
+          onSubmitting={(v) => (submitting.current = v)}
           onConflict={() => {
             setView({ kind: 'none' })
             setNotice(TAKEN)
-            void refetch()
+            markTaken(view.item.id) // some da lista na hora e confere com o banco
           }}
         />
       )}
+      {/* aviso gentil: flutua sobre a lista (visível mesmo rolada) e some sozinho */}
+      <div className="toast-region" role="status" aria-live="polite">
+        {notice && (
+          <div className="toast" key={notice} style={{ ['--toast-ms' as string]: `${NOTICE_MS}ms` }}>
+            <FaGift aria-hidden="true" />
+            <p>{notice}</p>
+            <button type="button" className="toast-ok" onClick={() => setNotice(null)}>
+              Entendi
+            </button>
+          </div>
+        )}
+      </div>
       {view.kind === 'thanks' && <ThanksModal onClose={() => setView({ kind: 'none' })} />}
     </main>
   )

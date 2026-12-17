@@ -43,6 +43,14 @@ export const siteConfig = {
     retry: 'Tentar de novo',
     checking: 'Abrindo o seu convite',
   },
+  // Convite para instalar o app (só aparece no Chrome, antes do envelope).
+  install: {
+    appName: 'Presentes',
+    title: 'Instale o nosso app',
+    body: 'Deixe a lista de presentes na tela inicial do seu celular e abra com um toque, sempre que quiser.',
+    cta: 'Instalar o app',
+    skip: 'Agora não',
+  },
   privacyRetentionNote:
     'Seus dados ficam visíveis apenas para os noivos e são apagados depois do casamento.',
 } as const

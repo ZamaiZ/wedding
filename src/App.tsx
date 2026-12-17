@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useState } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AccessChecking, AccessPage } from './features/access/AccessPage'
 import { InviteProvider } from './features/access/InviteContext'
+import { InstallGate } from './features/install/InstallGate'
 import { Intro } from './features/intro/Intro'
 import { useIntroSeen } from './features/intro/useIntroSeen'
 import { useInvite } from './hooks/useInvite'
@@ -60,7 +61,9 @@ function InviteGate() {
   if (invite.status === 'checking') return <AccessChecking />
   return (
     <InviteProvider code={code} label={invite.label}>
-      <Opening label={invite.label} onDenied={onDenied} />
+      <InstallGate code={code}>
+        <Opening label={invite.label} onDenied={onDenied} />
+      </InstallGate>
     </InviteProvider>
   )
 }

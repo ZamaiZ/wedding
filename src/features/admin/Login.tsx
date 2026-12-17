@@ -2,10 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { FaArrowRightToBracket, FaEnvelope } from 'react-icons/fa6'
 import { useNavigate } from 'react-router-dom'
 import { siteConfig } from '../../config/site'
+import { usePwa } from '../../hooks/usePwa'
 import { supabase } from '../../lib/supabase'
+import { ADMIN_PWA } from './pwa'
 import './admin.css'
 
 export function Login() {
+  usePwa(ADMIN_PWA)
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

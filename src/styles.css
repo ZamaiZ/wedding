@@ -78,6 +78,7 @@ body, .linen {
 .link-btn { background: none; border: 0; padding: 0; color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
 
 /* ---------- modal ---------- */
+.install-actions { display: grid; gap: 0.6rem; margin-top: 1.2rem; }
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem;
   background: rgba(43, 42, 40, 0.5); backdrop-filter: blur(6px); animation: fade-in 0.3s ease both;

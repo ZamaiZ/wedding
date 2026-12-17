@@ -12,12 +12,14 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 const WAIT_MS = 2500
 
 const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
-const canPrompt = () => 'onbeforeinstallprompt' in window && !isInstalled()
+// Só em aparelhos de toque (celular/tablet): no computador o convite abre direto, sem pedir instalação.
+const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches
+const canPrompt = () => 'onbeforeinstallprompt' in window && isTouchDevice() && !isInstalled()
 const monogram = `${siteConfig.couple.a[0]}&${siteConfig.couple.b[0]}`
 
 /**
- * Antes do envelope: no Chrome (e só nele, quando o app ainda não está instalado), pergunta se o convidado quer instalar o app.
- * Em qualquer outro caso (app já instalado, iPhone, outro navegador) não aparece nada e o envelope abre direto.
+ * Antes do envelope: no Chrome do celular/tablet (e só nele, quando o app ainda não está instalado), pergunta se o convidado quer instalar o app.
+ * Em qualquer outro caso (computador, app já instalado, iPhone, outro navegador) não aparece nada e o envelope abre direto.
  */
 export function InstallGate({ code, children }: { code: string; children: ReactNode }) {
   const [step, setStep] = useState<'wait' | 'ask' | 'installed' | 'done'>(() => (canPrompt() ? 'wait' : 'done'))

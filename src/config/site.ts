@@ -49,7 +49,6 @@ export const siteConfig = {
     title: 'Instale o nosso app',
     body: 'Deixe a lista de presentes na tela inicial do seu celular e abra com um toque, sempre que quiser.',
     cta: 'Instalar o app',
-    skip: 'Agora não',
   },
   privacyRetentionNote:
     'Seus dados ficam visíveis apenas para os noivos e são apagados depois do casamento.',

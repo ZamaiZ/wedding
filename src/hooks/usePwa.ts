@@ -27,6 +27,8 @@ export function usePwa({ manifest, icon, title, themeColor }: PwaHead) {
     const meta = (name: string, content: string) => put(`meta[name="${name}"]`, () => Object.assign(document.createElement('meta'), { name }), (el) => el.setAttribute('content', content))
 
     link('manifest', manifest)
+    // O manifest é buscado sem cookies por padrão; com credenciais ele também carrega atrás de uma proteção de acesso (ex.: Vercel Authentication em prévias).
+    head.querySelector('link[rel="manifest"]')?.setAttribute('crossorigin', 'use-credentials')
     link('apple-touch-icon', icon)
     meta('apple-mobile-web-app-capable', 'yes')
     meta('mobile-web-app-capable', 'yes')

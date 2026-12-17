@@ -27,8 +27,8 @@ export function InstallGate({ code, children }: { code: string; children: ReactN
     if (step === 'done') return
     const onPrompt = (e: Event) => {
       e.preventDefault()
-      setPrompt(e as InstallPromptEvent)
-      setStep((s) => (s === 'wait' ? 'ask' : s))
+      setPrompt(e as InstallPromptEvent) // se o convidado fechar o convite do Chrome sem instalar, o Chrome pode mandar outro evento: o diálogo continua
+      setStep('ask')
     }
     const onInstalled = () => setStep('done')
     const id = window.setTimeout(() => setStep((s) => (s === 'wait' ? 'done' : s)), WAIT_MS)
@@ -48,13 +48,15 @@ export function InstallGate({ code, children }: { code: string; children: ReactN
   })
 
   async function install() {
-    setStep('done')
     if (!prompt) return
+    setPrompt(null) // o evento só vale para uma chamada
     try {
       await prompt.prompt()
-      await prompt.userChoice
+      const { outcome } = await prompt.userChoice
+      if (outcome === 'accepted') setStep('done')
+      else window.location.reload() // o evento já foi gasto: recarregar traz um novo, e o diálogo volta
     } catch {
-      /* o convidado fechou o convite do Chrome: segue para o envelope */
+      window.location.reload()
     }
   }
 
@@ -63,18 +65,15 @@ export function InstallGate({ code, children }: { code: string; children: ReactN
     <>
       <AccessChecking />
       {step === 'ask' && (
-        <Modal onClose={() => setStep('done')} labelledBy="install-title" className="thanks-modal">
+        <Modal onClose={() => {}} closeOnBackdrop={false} labelledBy="install-title" className="thanks-modal">
           <div className="thanks-seal" aria-hidden="true">
             <WaxSeal size={92} monogram={monogram} />
           </div>
           <h2 id="install-title">{siteConfig.install.title}</h2>
           <p>{siteConfig.install.body}</p>
           <div className="install-actions">
-            <button type="button" className="btn btn-primary" data-autofocus onClick={install}>
+            <button type="button" className="btn btn-primary" data-autofocus disabled={!prompt} onClick={install}>
               {siteConfig.install.cta}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setStep('done')}>
-              {siteConfig.install.skip}
             </button>
           </div>
         </Modal>

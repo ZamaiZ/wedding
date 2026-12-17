@@ -2,7 +2,7 @@ export const siteConfig = {
   couple: { a: 'Davi', b: 'Nicoly' },
   dateLabel: 'abril de 2027',
   // Contato mostrado ao convidado após reservar (definir com os noivos).
-  contact: { label: 'Fale com os noivos', href: 'mailto:contato@example.com' },
+  contact: { label: 'fale com os noivos', href: 'mailto:contato@example.com' },
   // Texto genérico de agradecimento; trocar pelo texto final dos noivos.
   thanks: {
     title: 'Muito obrigado!',

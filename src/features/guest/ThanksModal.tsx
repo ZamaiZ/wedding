@@ -12,7 +12,7 @@ export function ThanksModal({ onClose }: { onClose: () => void }) {
       <h2 id="thanks-title">{thanks.title}</h2>
       <p>{thanks.body}</p>
       <p className="thanks-contact">
-        Qualquer dúvida ou ajuste: <a href={contact.href}>{contact.label}</a>.
+        Qualquer dúvida ou ajuste, {contact.label}.
       </p>
       <button type="button" className="btn btn-primary" data-autofocus onClick={onClose}>
         Voltar à lista

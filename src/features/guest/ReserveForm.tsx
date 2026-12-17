@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
 import { reserveItem } from '../../lib/api'
 import { useInviteContext } from '../access/InviteContext'
+import { maskPhone } from '../../lib/phone'
 import { reservationSchema } from '../../lib/schemas'
 import type { PublicItem } from '../../types'
 
@@ -18,14 +19,6 @@ const FAILURE: Record<string, string> = {
   invalid: 'Confira os dados e tente novamente.',
   forbidden: 'Este convite não está mais valendo. Abra o link do seu convite de novo.',
   error: 'Algo deu errado do nosso lado. Tente novamente em instantes.',
-}
-
-function maskPhone(raw: string): string {
-  const d = raw.replace(/\D/g, '').slice(0, 11)
-  if (d.length <= 2) return d
-  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`
-  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 }
 
 type Props = { item: PublicItem; onDone: () => void; onConflict: () => void; onCancel: () => void }

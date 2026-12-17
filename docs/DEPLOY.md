@@ -81,10 +81,14 @@ O site avisa os convidados que os dados são apagados depois do casamento. Cumpr
 
 3. Se não houver mais uso, pause ou exclua o projeto Supabase e o projeto na Vercel. Isso remove também o Storage com as imagens.
 
-## 6. App instalável (PWA)
+## 6. WhatsApp nos convites
+
+A migração `0010_invite_phone.sql` adiciona a coluna `phone` aos convites. Aplique-a junto com o deploy (a página de convites lê essa coluna). A mensagem enviada pelo WhatsApp é editável em `src/config/site.ts` (`inviteWhatsapp.message`, com `{nome}` e `{link}`).
+
+## 7. App instalável (PWA)
 
 Há dois apps instaláveis, sem notificações nem modo offline: o dos convidados (abre no link do convite de quem instalou; no Chrome, um aviso para instalar aparece antes do envelope) e o do painel (instale a partir de `/admin`). Os ícones vêm de `node tools/build-pwa-icons.mjs`.
 
-## 7. Reverter uma publicação
+## 8. Reverter uma publicação
 
 Na Vercel, abra **Deployments**, escolha a versão anterior e use "Promote to Production". Migrações de banco não são desfeitas automaticamente: crie uma nova migração para corrigir.

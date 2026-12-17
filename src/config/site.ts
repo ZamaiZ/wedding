@@ -43,6 +43,10 @@ export const siteConfig = {
     retry: 'Tentar de novo',
     checking: 'Abrindo o seu convite',
   },
+  // Mensagem que abre no WhatsApp a partir de /admin/convites. {nome} = texto do convite, {link} = link de acesso.
+  inviteWhatsapp: {
+    message: 'Olá, {nome}. Estamos muito felizes em lhe convidar e aqui está seu link de acesso: {link}',
+  },
   // Convite para instalar o app (só aparece no Chrome, antes do envelope).
   install: {
     appName: 'Presentes',

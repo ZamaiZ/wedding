@@ -1,30 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaPen, FaTrash } from 'react-icons/fa6'
+import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaPen, FaTrash, FaWhatsapp } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
+import { formatPhoneBR, inviteWhatsapp, maskPhone } from '../../lib/phone'
 import { supabase } from '../../lib/supabase'
+import { whatsappUrl } from '../../lib/whatsapp'
+import { blankRow, InviteRows, MAX_LABEL, phoneInvalid, type InviteRow } from './InviteRows'
 import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
-type Invite = { id: string; code: string; label: string }
-
-const MAX_LABEL = 60
-const MAX_LINES = 200
+type Invite = { id: string; code: string; label: string; phone: string | null }
 
 /** Minúsculas e sem acento, para a busca achar "Familia" em "Família". */
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 const linkOf = (code: string) => `${window.location.origin}/c/${code}`
-
-/** Uma linha = um convite. Só o Enter separa: vírgulas ficam dentro do texto. */
-function parseLines(raw: string) {
-  const all = raw.split(/\r?\n/).map(clean).filter(Boolean)
-  const lines = all.slice(0, MAX_LINES).map((l) => l.slice(0, MAX_LABEL))
-  return {
-    lines,
-    cutText: all.slice(0, MAX_LINES).filter((l) => l.length > MAX_LABEL).length,
-    cutLines: Math.max(0, all.length - MAX_LINES),
-  }
-}
 
 async function copy(text: string) {
   try {
@@ -38,20 +27,22 @@ async function copy(text: string) {
 /** Links de convite: cada linha do campo vira um convite com link próprio; o texto aparece no envelope ("Para: …"). */
 export function InvitesPage() {
   const [invites, setInvites] = useState<Invite[] | null>(null)
-  const [raw, setRaw] = useState('')
+  const [rows, setRows] = useState<InviteRow[]>(() => [blankRow()])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState<string | null>(null)
   const [editing, setEditing] = useState<Invite | null>(null)
   const [editText, setEditText] = useState('')
+  const [editPhone, setEditPhone] = useState('')
   const [deleting, setDeleting] = useState<Invite | null>(null)
   const copyTimer = useRef<number | undefined>(undefined)
 
-  const parsed = useMemo(() => parseLines(raw), [raw])
+  const filled = useMemo(() => rows.filter((r) => clean(r.label)), [rows])
+  const hasBadPhone = rows.some(phoneInvalid)
 
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase.from('invites').select('id,code,label')
+    const { data, error: err } = await supabase.from('invites').select('id,code,label,phone')
     if (err) return setError('Não foi possível carregar os convites.')
     setInvites(((data ?? []) as Invite[]).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')))
   }, [])
@@ -73,20 +64,21 @@ export function InvitesPage() {
   }
 
   async function create() {
-    if (parsed.lines.length === 0 || saving) return
+    if (filled.length === 0 || hasBadPhone || saving) return
     setSaving(true)
     setError(null)
-    const { error: err } = await supabase.from('invites').insert(parsed.lines.map((label) => ({ label })))
+    const { error: err } = await supabase.from('invites').insert(filled.map((r) => ({ label: clean(r.label).slice(0, MAX_LABEL), phone: inviteWhatsapp(r.phone) })))
     setSaving(false)
     if (err) return setError(`Não foi possível gerar os links. [${err.code ?? 'erro'}${err.message ? ` · ${err.message}` : ''}]`)
-    setRaw('')
+    setRows([blankRow()])
     await load()
   }
 
   async function saveEdit() {
     const label = clean(editText).slice(0, MAX_LABEL)
-    if (!editing || !label) return
-    const { error: err } = await supabase.from('invites').update({ label }).eq('id', editing.id)
+    const phone = inviteWhatsapp(editPhone)
+    if (!editing || !label || (editPhone && !phone)) return
+    const { error: err } = await supabase.from('invites').update({ label, phone }).eq('id', editing.id)
     if (err) return setError('Não foi possível salvar.')
     setEditing(null)
     await load()
@@ -111,7 +103,8 @@ export function InvitesPage() {
     else setError('Não foi possível copiar.')
   }
 
-  const count = parsed.lines.length
+  const count = filled.length
+  const editBad = editPhone !== '' && inviteWhatsapp(editPhone) === null
 
   return (
     <>
@@ -131,28 +124,14 @@ export function InvitesPage() {
       )}
 
       <div className="panel pad invite-new">
-        <label className="form-field">
-          <span>Novos convites</span>
-          <textarea
-            rows={5}
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
-            placeholder={'Família Silva\nMaria e João\nTio Carlos, Tia Ana e primos'}
-            aria-describedby="invites-hint"
-          />
-        </label>
+        <InviteRows rows={rows} onChange={setRows} />
         <p id="invites-hint" className="field-hint">
-          Um convite por linha: aperte Enter para separar. Vírgula faz parte do texto. Aparece no envelope como “Para: …” (até {MAX_LABEL} caracteres).
+          Aparece no envelope como “Para: …” (até {MAX_LABEL} caracteres). O WhatsApp é opcional: com ele, a lista ganha um botão que abre a conversa com o link já na mensagem.
+          Dica: cole vários nomes (um por linha) para criar várias linhas de uma vez.
         </p>
-        {(parsed.cutText > 0 || parsed.cutLines > 0) && (
-          <p className="field-hint invite-warn" role="status">
-            {parsed.cutText > 0 && `${parsed.cutText} ${parsed.cutText === 1 ? 'linha passou' : 'linhas passaram'} de ${MAX_LABEL} caracteres e será cortada. `}
-            {parsed.cutLines > 0 && `Só as primeiras ${MAX_LINES} linhas serão criadas.`}
-          </p>
-        )}
         <div className="invite-new-actions">
-          <span className="field-hint">{count === 0 ? 'Nenhuma linha' : `${count} ${count === 1 ? 'convite' : 'convites'}`}</span>
-          <button type="button" className="btn btn-primary" onClick={() => void create()} disabled={count === 0 || saving}>
+          <span className="field-hint">{count === 0 ? 'Nenhum convite preenchido' : `${count} ${count === 1 ? 'convite' : 'convites'}`}</span>
+          <button type="button" className="btn btn-primary" onClick={() => void create()} disabled={count === 0 || hasBadPhone || saving}>
             <FaLink aria-hidden="true" /> {saving ? 'Gerando…' : 'Gerar links'}
           </button>
         </div>
@@ -163,7 +142,7 @@ export function InvitesPage() {
       ) : invites.length === 0 ? (
         <div className="panel">
           <EmptyState Icon={FaEnvelope} title="Nenhum convite ainda">
-            Escreva os nomes acima, um por linha, e gere os links.
+            Preencha os nomes acima e gere os links.
           </EmptyState>
         </div>
       ) : (
@@ -187,6 +166,7 @@ export function InvitesPage() {
                   <tr>
                     <th>Texto no envelope</th>
                     <th>Link</th>
+                    <th>WhatsApp</th>
                     <th className="col-actions">
                       <span className="visually-hidden">Ações</span>
                     </th>
@@ -201,8 +181,23 @@ export function InvitesPage() {
                       <td data-label="Link">
                         <code className="invite-code">/c/{i.code}</code>
                       </td>
+                      <td data-label="WhatsApp" className="inv-phone-cell">
+                        {i.phone ? formatPhoneBR(i.phone) : <span className="inv-none">—</span>}
+                      </td>
                       <td className="col-actions">
                         <div className="row-actions">
+                          {i.phone && (
+                            <a
+                              className="icon-btn is-whats"
+                              href={whatsappUrl(i.phone, i.label, linkOf(i.code))}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Enviar o convite de ${i.label} pelo WhatsApp (abre em nova aba)`}
+                              title="Enviar pelo WhatsApp"
+                            >
+                              <FaWhatsapp aria-hidden="true" />
+                            </a>
+                          )}
                           <button type="button" className="icon-btn" aria-label={`Copiar link de ${i.label}`} title="Copiar link" onClick={() => void copyOne(i)}>
                             {copied === i.id ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
                           </button>
@@ -212,6 +207,7 @@ export function InvitesPage() {
                             aria-label={`Editar ${i.label}`}
                             onClick={() => {
                               setEditText(i.label)
+                              setEditPhone(i.phone ? maskPhone(i.phone.slice(2)) : '')
                               setEditing(i)
                             }}
                           >
@@ -239,12 +235,24 @@ export function InvitesPage() {
               <span>Texto no envelope</span>
               <input type="text" maxLength={MAX_LABEL} value={editText} onChange={(e) => setEditText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void saveEdit()} data-autofocus />
             </label>
+            <label>
+              <span>WhatsApp (opcional)</span>
+              <span className="linkfield">
+                <FaWhatsapp aria-hidden="true" />
+                <input type="text" inputMode="numeric" autoComplete="off" placeholder="(11) 99999-9999" value={editPhone} aria-invalid={editBad} onChange={(e) => setEditPhone(maskPhone(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && void saveEdit()} />
+              </span>
+            </label>
+            {editBad && (
+              <small className="field-error" role="alert">
+                Número incompleto. Use DDD + 9 dígitos.
+              </small>
+            )}
             <p className="field-hint">O link continua o mesmo.</p>
             <div className="modal-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>
                 Cancelar
               </button>
-              <button type="button" className="btn btn-primary" onClick={() => void saveEdit()} disabled={!clean(editText)}>
+              <button type="button" className="btn btn-primary" onClick={() => void saveEdit()} disabled={!clean(editText) || editBad}>
                 Salvar
               </button>
             </div>

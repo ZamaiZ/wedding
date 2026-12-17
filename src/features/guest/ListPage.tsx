@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
 import { siteConfig } from '../../config/site'
 import { useInviteContext } from '../access/InviteContext'
@@ -22,6 +22,22 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
   const [notice, setNotice] = useState<string | null>(null)
+
+  const grid = useRef<HTMLUListElement>(null)
+  const [reordering, setReordering] = useState(false)
+  const reorderTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(reorderTimer.current), [])
+
+  // Troca de ordenação: os cartões partem em onda; se a lista está rolada para baixo, sobe até o início dela.
+  function changeMode(next: SortMode) {
+    if (next === mode) return
+    setReordering(true)
+    window.clearTimeout(reorderTimer.current)
+    reorderTimer.current = window.setTimeout(() => setReordering(false), 1200)
+    setMode(next)
+    const top = grid.current?.getBoundingClientRect().top ?? 0
+    if (top < 0) grid.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const sorted = useMemo(() => sortItems(items, mode), [items, mode])
 
@@ -92,11 +108,11 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
       {status === 'ready' && sorted.length > 0 && (
         <>
           <div className="toolbar">
-            <SortSelect value={mode} onChange={setMode} />
+            <SortSelect value={mode} onChange={changeMode} />
           </div>
-          <ul className="grid">
+          <ul className="grid" ref={grid}>
             {sorted.map((item, i) => (
-              <ItemCard key={item.id} item={item} index={i} onOpen={(it) => setView({ kind: 'detail', item: it })} />
+              <ItemCard key={item.id} item={item} index={i} reorder={reordering} onOpen={(it) => setView({ kind: 'detail', item: it })} />
             ))}
           </ul>
         </>

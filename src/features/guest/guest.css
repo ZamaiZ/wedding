@@ -67,7 +67,7 @@
 .notice { background: var(--paper); border: 1px solid var(--gold); border-radius: 2px; padding: 0.9rem 1.2rem; margin: 0 auto 1.5rem; max-width: 40rem; text-align: center; font-family: var(--font-display); font-style: italic; }
 
 /* ---------- cartões ---------- */
-.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.6rem; }
+.grid { scroll-margin-top: 5.5rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.6rem; }
 .card-wrap { display: flex; }
 .card {
   position: relative; display: flex; flex-direction: column; width: 100%; padding: 0.9rem 0.9rem 1.3rem; text-align: center;
@@ -76,6 +76,8 @@
   transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
 }
 .card::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(185, 163, 122, 0.35); pointer-events: none; }
+.card-wrap[data-flying] { position: relative; z-index: 3; }
+.card-wrap[data-flying] .card { transform: scale(1.03); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 34px 56px -22px rgba(43, 42, 40, 0.42); }
 .card:hover { transform: translateY(-6px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 30px 50px -24px rgba(43, 42, 40, 0.34); }
 .card-media {
   aspect-ratio: 4 / 5; border-radius: 999px 999px 2px 2px; overflow: hidden; background: var(--linen); display: grid; place-items: center; color: var(--gold); font-size: 2.2rem;

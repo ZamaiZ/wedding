@@ -1,16 +1,31 @@
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useState } from 'react'
 import { FaGift } from 'react-icons/fa6'
 import type { PublicItem } from '../../types'
 
-export function ItemCard({ item, index, onOpen }: { item: PublicItem; index: number; onOpen: (item: PublicItem) => void }) {
+type Props = { item: PublicItem; index: number; reorder: boolean; onOpen: (item: PublicItem) => void }
+
+/** Cartão da lista. Ao mudar a ordem, desliza (mola) até o novo lugar; na troca de ordenação os primeiros partem primeiro, em onda. */
+export function ItemCard({ item, index, reorder, onOpen }: Props) {
   const image = item.images[0]
+  const reduced = useReducedMotion() ?? false
+  const [flying, setFlying] = useState(false)
   return (
     <motion.li
       className="card-wrap"
+      layout={reduced ? false : 'position'}
+      data-flying={flying || undefined}
+      onLayoutAnimationStart={() => setFlying(true)}
+      onLayoutAnimationComplete={() => setFlying(false)}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -40px 0px' }}
-      transition={{ duration: 0.5, delay: Math.min(index % 3, 2) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        duration: 0.5,
+        delay: Math.min(index % 3, 2) * 0.06,
+        ease: [0.22, 1, 0.36, 1],
+        layout: { type: 'spring', stiffness: 260, damping: 30, mass: 0.9, delay: reorder ? Math.min(index, 14) * 0.02 : 0 },
+      }}
     >
       <article className="card">
         <div className="card-media">

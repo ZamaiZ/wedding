@@ -1,7 +1,8 @@
-import { useRef, useState, type ClipboardEvent, type DragEvent } from 'react'
+import { useCallback, useRef, useState, type ClipboardEvent, type DragEvent, type PointerEvent } from 'react'
 import { FaArrowUp, FaCircleExclamation, FaImage, FaLink, FaSpinner, FaStar, FaXmark } from 'react-icons/fa6'
 import { ACCEPTED_IMAGE_TYPES, isHttpUrl } from '../../lib/imageUpload'
 import { MAX_IMAGES, type DraftImage } from '../../hooks/useDraftItems'
+import { PasteMenu } from './PasteMenu'
 
 type Props = {
   images: DraftImage[]
@@ -20,6 +21,57 @@ export function ImageField({ images, onFiles, onUrl, onRemove, onMain }: Props) 
   const [link, setLink] = useState('')
   const [linkError, setLinkError] = useState<string | null>(null)
   const full = images.length >= MAX_IMAGES
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const press = useRef<{ id: number; x: number; y: number; timer: number } | null>(null)
+  const closeMenu = useCallback(() => setMenu(null), [])
+  const [pressing, setPressing] = useState(false)
+
+  // toque longo no celular: abre o menu "Colar imagem" junto ao dedo (o toque curto segue normal)
+  function cancelPress() {
+    if (press.current) window.clearTimeout(press.current.timer)
+    press.current = null
+    setPressing(false)
+  }
+  function onPressStart(e: PointerEvent) {
+    if (e.pointerType !== 'touch' || full || (e.target as HTMLElement).closest('button')) return
+    cancelPress()
+    const { clientX: x, clientY: y, pointerId: id } = e
+    setPressing(true)
+    press.current = {
+      id, x, y,
+      timer: window.setTimeout(() => {
+        press.current = null
+        setPressing(false)
+        navigator.vibrate?.(12)
+        setMenu({ x, y })
+      }, 450),
+    }
+  }
+  function onPressMove(e: PointerEvent) {
+    const p = press.current
+    if (p && e.pointerId === p.id && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) cancelPress()
+  }
+
+  /** Lê a área de transferência: imagem copiada (arquivo) ou link de imagem. `false` quando não há nada aproveitável. */
+  async function pasteFromClipboard(): Promise<boolean> {
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find((t) => ACCEPTED_IMAGE_TYPES.includes(t)) ?? item.types.find((t) => t.startsWith('image/'))
+        if (type) {
+          const blob = await item.getType(type)
+          onFiles([new File([blob], `colada.${type.split('/')[1]}`, { type })])
+          return true
+        }
+        if (item.types.includes('text/plain')) {
+          const text = (await (await item.getType('text/plain')).text()).trim()
+          if (isHttpUrl(text) && onUrl(text)) return true
+        }
+      }
+    } catch {
+      /* permissão negada ou área vazia */
+    }
+    return false
+  }
 
   function addLink() {
     const v = link.trim()
@@ -58,7 +110,12 @@ export function ImageField({ images, onFiles, onUrl, onRemove, onMain }: Props) 
   return (
     <div className="imagefield">
       <div
-        className={`dropzone ${over ? 'is-over' : ''} ${full ? 'is-full' : ''}`}
+        className={`dropzone ${over ? 'is-over' : ''} ${full ? 'is-full' : ''} ${pressing ? 'is-pressing' : ''}`}
+        onPointerDown={onPressStart}
+        onPointerMove={onPressMove}
+        onPointerUp={cancelPress}
+        onPointerCancel={cancelPress}
+        onContextMenu={(e) => e.preventDefault()}
         tabIndex={0}
         role="group"
         aria-label="Imagens do item: cole, arraste ou escolha arquivos"
@@ -91,6 +148,8 @@ export function ImageField({ images, onFiles, onUrl, onRemove, onMain }: Props) 
           }}
         />
       </div>
+
+      {menu && <PasteMenu x={menu.x} y={menu.y} onPaste={pasteFromClipboard} onClose={closeMenu} />}
 
       <div className="linkrow">
         <label className="linkfield">

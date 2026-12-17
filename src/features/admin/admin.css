@@ -280,6 +280,8 @@ table.data { width: 100%; border-collapse: collapse; }
 .dropzone p { margin: 0; font-size: 0.92rem; }
 .dropzone:focus-visible { border-color: var(--a-gold-deep); }
 .dropzone.is-over { border-color: var(--a-gold-deep); background: #fff6df; transform: scale(1.01); }
+.dropzone { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.dropzone.is-pressing { border-color: var(--a-gold-deep); background: #fff6df; transform: scale(0.985); transition-duration: 0.45s; }
 .dropzone.is-full { opacity: 0.55; }
 .drop-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--a-gold-soft); color: var(--a-gold-deep); }
 .linkrow { display: flex; gap: 0.5rem; align-items: center; }
@@ -382,3 +384,21 @@ table.data { width: 100%; border-collapse: collapse; }
   .modal.admin-modal { padding: 1.4rem 1.2rem 1.2rem; }
   .modal-actions .btn { flex: 1 1 140px; }
 }
+
+/* ---------- menu "Colar imagem" (toque longo) ---------- */
+.paste-scrim { position: fixed; inset: 0; z-index: 400; -webkit-tap-highlight-color: transparent; }
+.paste-menu { position: fixed; padding: 6px; border-radius: 18px; background: rgba(255, 253, 249, 0.92); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(185, 163, 122, 0.45); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 48px -16px rgba(43, 42, 40, 0.45), 0 4px 12px -4px rgba(43, 42, 40, 0.18);
+  animation: paste-in 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.paste-menu.is-below { animation-name: paste-in-below; }
+.paste-item { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.55rem 0.7rem 0.55rem 0.55rem; border: 0; border-radius: 13px; background: transparent; color: var(--a-ink); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color 0.15s ease; }
+.paste-item:active { background: var(--a-gold-soft); }
+.paste-ico { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--a-ink); color: #f6f3ee; font-size: 0.95rem; transition: background-color 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.paste-item.is-ok .paste-ico { background: var(--a-sage); transform: scale(1.08); }
+.paste-item.is-empty .paste-ico { background: var(--a-danger); }
+.paste-item.is-busy .paste-ico { opacity: 0.7; }
+.paste-text { display: grid; line-height: 1.2; min-width: 0; }
+.paste-text b { font-weight: 600; font-size: 0.95rem; }
+.paste-text small { color: var(--a-muted); font-size: 0.74rem; margin-top: 2px; }
+@keyframes paste-in { from { opacity: 0; transform: translateY(10px) scale(0.86); } to { opacity: 1; transform: none; } }
+@keyframes paste-in-below { from { opacity: 0; transform: translateY(-10px) scale(0.86); } to { opacity: 1; transform: none; } }

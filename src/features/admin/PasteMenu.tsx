@@ -1,0 +1,69 @@
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { FaCircleCheck, FaPaste, FaTriangleExclamation } from 'react-icons/fa6'
+
+type Props = { x: number; y: number; onPaste: () => Promise<boolean>; onClose: () => void }
+
+const MENU_W = 220
+const MENU_H = 64
+
+/** Menu de contexto do toque longo: um único gesto, "Colar imagem". Abre junto ao dedo, sem sair da tela, e fecha sozinho. */
+export function PasteMenu({ x, y, onPaste, onClose }: Props) {
+  const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'empty'>('idle')
+  const ref = useRef<HTMLDivElement>(null)
+  const host = document.querySelector('.admin-app') ?? document.body
+
+  // acima do dedo (a mão não cobre o menu); se faltar espaço, abaixo. Nunca fora da tela.
+  const vw = window.innerWidth
+  const left = Math.min(Math.max(12, x - MENU_W / 2), vw - MENU_W - 12)
+  const above = y - MENU_H - 18 >= 12
+  const top = above ? y - MENU_H - 18 : y + 22
+  const originX = Math.min(Math.max(x - left, 0), MENU_W)
+
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', key)
+    window.addEventListener('scroll', onClose, { passive: true, capture: true })
+    return () => {
+      document.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', onClose, { capture: true })
+    }
+  }, [onClose])
+
+  useEffect(() => {
+    if (state !== 'ok' && state !== 'empty') return
+    const id = window.setTimeout(onClose, state === 'ok' ? 650 : 1800)
+    return () => window.clearTimeout(id)
+  }, [state, onClose])
+
+  async function paste() {
+    if (state === 'busy') return
+    setState('busy')
+    setState((await onPaste()) ? 'ok' : 'empty')
+  }
+
+  return createPortal(
+    <div className="paste-scrim" onPointerDown={onClose} onContextMenu={(e) => e.preventDefault()}>
+      <div
+        ref={ref}
+        role="menu"
+        aria-label="Ações da imagem"
+        className={`paste-menu is-${above ? 'above' : 'below'}`}
+        style={{ left, top, width: MENU_W, transformOrigin: `${originX}px ${above ? '100%' : '0'}` }}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <button type="button" role="menuitem" className={`paste-item is-${state}`} onClick={paste}>
+          <span className="paste-ico" aria-hidden="true">
+            {state === 'ok' ? <FaCircleCheck /> : state === 'empty' ? <FaTriangleExclamation /> : <FaPaste />}
+          </span>
+          <span className="paste-text">
+            <b>{state === 'ok' ? 'Imagem colada' : state === 'empty' ? 'Nada para colar' : 'Colar imagem'}</b>
+            <small>{state === 'empty' ? 'Copie uma imagem antes' : 'Da área de transferência'}</small>
+          </span>
+        </button>
+      </div>
+    </div>,
+    host,
+  )
+}

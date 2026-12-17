@@ -57,6 +57,11 @@
 .env-to { position: absolute; left: 8%; bottom: 9%; max-width: 46%; display: grid; gap: 0.15rem; text-align: left; color: var(--ink); pointer-events: none; }
 .env-to small { font: 400 0.64rem var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: var(--sage-deep); }
 .env-to strong { font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: clamp(1.05rem, calc(var(--ew) * 0.05), 1.55rem); line-height: 1.2; overflow-wrap: anywhere; }
+/* textos longos (família inteira, vários nomes): fonte menor e caixa um pouco mais larga para caber no envelope */
+.env-to.is-mid { max-width: 52%; }
+.env-to.is-mid strong { font-size: clamp(0.9rem, calc(var(--ew) * 0.04), 1.3rem); }
+.env-to.is-long { max-width: 58%; }
+.env-to.is-long strong { font-size: clamp(0.78rem, calc(var(--ew) * 0.033), 1.1rem); line-height: 1.25; }
 
 .seal { position: absolute; left: 0; top: 0; z-index: 8; padding: 0; border: 0; background: none; cursor: pointer; display: block; touch-action: manipulation; border-radius: 50%; }
 .seal:disabled { cursor: default; }

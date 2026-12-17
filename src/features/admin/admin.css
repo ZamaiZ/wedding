@@ -236,6 +236,13 @@ table.data { width: 100%; border-collapse: collapse; }
 .history-toggle svg { transition: transform 0.2s ease; }
 .history-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 
+/* ---------- convites ---------- */
+.invite-new { margin-bottom: 1.4rem; display: grid; gap: 0.6rem; }
+.invite-new textarea { min-height: 128px; line-height: 1.55; }
+.invite-new-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.invite-warn { color: #7a5412; }
+.invite-code { font: 500 0.84rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--a-ink-soft); background: var(--a-line-soft); padding: 0.2rem 0.55rem; border-radius: 8px; }
+
 /* ---------- novo item ---------- */
 .form-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1rem; }
 .field-hint { color: var(--a-muted); font-size: 0.78rem; }
@@ -363,7 +370,8 @@ table.data { width: 100%; border-collapse: collapse; }
   .data td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.15rem; font-size: 0.66rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--a-muted); }
   .col-title { grid-column: 1 / -1; font-size: 1rem; }
   .col-actions { grid-column: 1 / -1; text-align: right; }
-  .data td[data-label="Contato"] { grid-column: 1 / -1; }
+  .data td[data-label="Contato"], .data td[data-label="Link"] { grid-column: 1 / -1; }
+  .invite-new-actions .btn { flex: 1; }
   .data tr.has-photo { grid-template-columns: 64px 1fr auto; align-items: center; }
   .has-photo .col-photo { grid-column: 1; grid-row: 1 / span 2; width: auto; }
   .has-photo .col-photo img, .has-photo .photo-empty { width: 64px; height: 64px; }

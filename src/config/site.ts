@@ -9,9 +9,9 @@ export const siteConfig = {
     body: 'Deus abençoe você. Sua presença e seu carinho fazem parte da nossa história. Estamos muito felizes por ter você nesse momento tão especial.',
   },
   // Textos da abertura animada (editar aqui; sem mexer na animação).
-  // O envelope diz "Para {nome}" quando o link traz ?para=Nome; sem nome, usa `guestFallback`.
+  // O envelope diz "Para: {texto}" com o texto do convite (link /c/<código>, criado no painel); sem texto, usa `guestFallback`.
   intro: {
-    to: 'Para',
+    to: 'Para:',
     guestFallback: 'você',
     hint: 'Toque no lacre para abrir',
     letterKicker: 'Com carinho, convidamos você',

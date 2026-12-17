@@ -233,7 +233,7 @@ export function EnvelopeFront({ bus, L, to, name }: { bus: Bus; L: Layout; to: s
           <path ref={fe} fill="none" stroke="rgba(120,100,70,0.3)" strokeWidth="0.8" strokeLinejoin="round" />
         </g>
       </svg>
-      <div className="env-to">
+      <div className={`env-to ${name.length > 36 ? 'is-long' : name.length > 20 ? 'is-mid' : ''}`}>
         <small>{to}</small>
         <strong>{name}</strong>
       </div>

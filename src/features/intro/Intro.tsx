@@ -14,21 +14,20 @@ import './intro.css'
 type Step = 'invite' | 'frames'
 const IMAGES = ['/img/frame-davi-640.webp', '/img/frame-nicoly-640.webp', '/img/frame-casal-640.webp']
 
-/** Nome do convidado vindo do link (?para=Maria). Só texto: aparado, sem espaços repetidos e limitado a 40 caracteres. */
+/** Nome do convidado vindo de um link antigo (?para=Maria). Só texto: aparado, sem espaços repetidos e limitado a 60 caracteres. */
 export function readGuest(search: string): string {
   const raw = new URLSearchParams(search).get('para') ?? ''
-  return raw.replace(/\s+/g, ' ').trim().slice(0, 40)
+  return raw.replace(/\s+/g, ' ').trim().slice(0, 60)
 }
 
-/** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. */
-export function Intro({ onDone, replay = false }: { onDone: () => void; replay?: boolean }) {
+/** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. `guest` é o texto do convite ("Para: …"). */
+export function Intro({ onDone, guest = '', replay = false }: { onDone: () => void; guest?: string; replay?: boolean }) {
   const systemReduced = useReducedMotion() ?? false
   // Só em desenvolvimento: `?reduced=1` força o movimento reduzido para conferir esse caminho.
   const reduced = systemReduced || (import.meta.env.DEV && new URLSearchParams(window.location.search).get('reduced') === '1')
   const [step, setStep] = useState<Step>('invite')
   // Voltando (da lista ou dos quadros): a carta aparece pronta e a abertura toca ao contrário até o lacre.
   const [rewind, setRewind] = useState(replay)
-  const [guest] = useState(() => readGuest(window.location.search))
   const t = siteConfig.intro
   const L = useIntroLayout()
   const scene = useMemo(() => makeScene(L), [L])

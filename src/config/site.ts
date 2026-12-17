@@ -58,7 +58,7 @@ export const siteConfig = {
     stageTitles: ['Baixando o app', 'Instalando', 'Preparando tudo', 'Finalizando'],
     stageLabels: ['Baixar', 'Instalar', 'Preparar'],
     installingBody: 'Só mais alguns instantes. Estamos deixando tudo pronto para você.',
-    keepOpen: 'Guarde o celular e não feche esta tela até terminar.',
+    keepOpen: 'Não feche esta tela até terminar.',
     doneTitle: 'Aplicativo instalado!',
     doneBody: 'Pode ir para a tela inicial do seu celular e abrir o aplicativo. Você vai encontrá-lo por lá, certinho.',
   },

@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import type { PublicItem } from '../types'
 
 type Status = 'loading' | 'ready' | 'error'
-const COLUMNS = 'id,title,description,price_cents,images,video_url'
+const COLUMNS = 'id,title,description,price_cents,images,video_url,source_url'
 
 /** Itens disponíveis + atualização em tempo real (canal Broadcast "items": só {item_id, status}). */
 export function useAvailableItems(): { items: PublicItem[]; status: Status; refetch: () => Promise<void> } {

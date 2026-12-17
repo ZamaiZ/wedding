@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FaXmark } from 'react-icons/fa6'
+import { FaArrowUpRightFromSquare, FaXmark } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
 import { formatBRL } from '../../lib/format'
 import type { PublicItem } from '../../types'
@@ -31,6 +31,11 @@ export function ItemModal({ item, onClose, onReserve }: { item: PublicItem; onCl
       <button type="button" className="btn btn-primary" data-autofocus onClick={() => onReserve(item)}>
         Presentear
       </button>
+      {item.source_url && /^https?:\/\//i.test(item.source_url) && (
+        <a className="item-ref" href={item.source_url} target="_blank" rel="noopener noreferrer nofollow">
+          Ver na loja <FaArrowUpRightFromSquare aria-hidden="true" />
+        </a>
+      )}
     </Modal>
   )
 }

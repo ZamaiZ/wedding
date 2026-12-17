@@ -14,7 +14,6 @@
     "@fontsource/jost": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
     "@supabase/supabase-js": "^2.120.1",
-    "cheerio": "^1.2.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

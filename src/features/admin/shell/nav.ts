@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons'
-import { FaBoxOpen, FaGift, FaHouse, FaLink } from 'react-icons/fa6'
+import { FaBoxOpen, FaGift, FaHouse, FaPlus } from 'react-icons/fa6'
 
 export type NavItem = { to: string; label: string; hint: string; Icon: IconType; end?: boolean }
 
@@ -7,6 +7,6 @@ export type NavItem = { to: string; label: string; hint: string; Icon: IconType;
 export const NAV: NavItem[] = [
   { to: '/admin', label: 'Visão geral', hint: 'Números e últimas reservas', Icon: FaHouse, end: true },
   { to: '/admin/itens', label: 'Itens', hint: 'Presentes da lista', Icon: FaBoxOpen },
-  { to: '/admin/importar', label: 'Importar links', hint: 'Adicionar presentes por link', Icon: FaLink },
+  { to: '/admin/novo', label: 'Novo item', hint: 'Cadastrar presentes na lista', Icon: FaPlus },
   { to: '/admin/reservas', label: 'Reservas', hint: 'Quem escolheu o quê', Icon: FaGift },
 ]

@@ -5,6 +5,8 @@ export type PublicItem = {
   price_cents: number | null
   images: string[]
   video_url: string | null
+  /** Link de referência (loja do produto), opcional. */
+  source_url: string | null
 }
 
 export type SortMode = 'az' | 'price-asc' | 'price-desc'
@@ -21,14 +23,3 @@ export type ReservationInput = {
 export type ReserveResult =
   | { ok: true }
   | { ok: false; reason: 'conflict' | 'invalid' | 'rate_limited' | 'error' }
-
-export type ExtractedItem = {
-  sourceUrl: string
-  status: 'ok' | 'partial' | 'failed'
-  title: string | null
-  description: string | null
-  priceCents: number | null
-  images: string[]
-  videoUrl: string | null
-  error?: string
-}

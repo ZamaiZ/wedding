@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FaBoxOpen, FaMagnifyingGlass, FaPen, FaPlus, FaTrash } from 'react-icons/fa6'
+import { FaArrowUpRightFromSquare, FaBoxOpen, FaMagnifyingGlass, FaPen, FaPlus, FaTrash } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { Modal } from '../../components/Modal'
 import { formatBRL } from '../../lib/format'
-import { parsePriceToCents } from '../../lib/price'
+import { isHttpUrl } from '../../lib/imageUpload'
 import { supabase } from '../../lib/supabase'
-import { centsToText } from './ReviewCard'
+import { PriceInput } from './PriceInput'
 import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
-type Item = { id: string; title: string; description: string | null; price_cents: number | null; images: string[]; status: 'available' | 'reserved' }
+type Item = { id: string; title: string; description: string | null; price_cents: number | null; images: string[]; source_url: string | null; status: 'available' | 'reserved' }
 type Filter = 'all' | 'available' | 'reserved'
 
 const FILTERS: { id: Filter; label: string }[] = [
@@ -24,13 +24,13 @@ export function ItemsPage() {
   const [items, setItems] = useState<Item[] | null>(null)
   const [editing, setEditing] = useState<Item | null>(null)
   const [deleting, setDeleting] = useState<Item | null>(null)
-  const [form, setForm] = useState({ title: '', description: '', price: '' })
+  const [form, setForm] = useState<{ title: string; description: string; price: number | null; link: string }>({ title: '', description: '', price: null, link: '' })
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
 
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase.from('items').select('id,title,description,price_cents,images,status').order('title')
+    const { data, error: err } = await supabase.from('items').select('id,title,description,price_cents,images,source_url,status').order('title')
     if (err) return setError('Não foi possível carregar os itens.')
     setItems((data ?? []) as Item[])
   }, [])
@@ -51,15 +51,17 @@ export function ItemsPage() {
   }, [items, query, filter])
 
   function startEdit(it: Item) {
-    setForm({ title: it.title, description: it.description ?? '', price: centsToText(it.price_cents) })
+    setForm({ title: it.title, description: it.description ?? '', price: it.price_cents, link: it.source_url ?? '' })
     setEditing(it)
   }
 
   async function save() {
     if (!editing || !form.title.trim()) return
+    const link = form.link.trim()
+    if (link && !isHttpUrl(link)) return setError('O link de referência precisa começar com http:// ou https://')
     const { error: err } = await supabase
       .from('items')
-      .update({ title: form.title.trim(), description: form.description.trim() || null, price_cents: parsePriceToCents(form.price) })
+      .update({ title: form.title.trim(), description: form.description.trim() || null, price_cents: form.price, source_url: link || null })
       .eq('id', editing.id)
     if (err) return setError('Não foi possível salvar.')
     setEditing(null)
@@ -76,8 +78,8 @@ export function ItemsPage() {
 
   const available = (items ?? []).filter((i) => i.status === 'available').length
   const importButton = (
-    <Link className="btn btn-primary" to="/admin/importar">
-      <FaPlus aria-hidden="true" /> Importar links
+    <Link className="btn btn-primary" to="/admin/novo">
+      <FaPlus aria-hidden="true" /> Novo item
     </Link>
   )
 
@@ -99,7 +101,7 @@ export function ItemsPage() {
       ) : items.length === 0 ? (
         <div className="panel">
           <EmptyState Icon={FaBoxOpen} title="Nenhum item ainda" action={importButton}>
-            Use “Importar links” para trazer os presentes das lojas.
+            Use “Novo item” para cadastrar os presentes da lista.
           </EmptyState>
         </div>
       ) : (
@@ -151,6 +153,11 @@ export function ItemsPage() {
                       <td data-label="Situação">{it.status === 'reserved' ? <span className="badge badge-warn">Reservado</span> : <span className="badge badge-ok">Disponível</span>}</td>
                       <td className="col-actions">
                         <div className="row-actions">
+                          {it.source_url && (
+                            <a className="icon-btn" href={it.source_url} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Abrir link de referência de ${it.title}`} title="Abrir link de referência">
+                              <FaArrowUpRightFromSquare aria-hidden="true" />
+                            </a>
+                          )}
                           <button type="button" className="icon-btn" aria-label={`Editar ${it.title}`} onClick={() => startEdit(it)}>
                             <FaPen aria-hidden="true" />
                           </button>
@@ -181,8 +188,12 @@ export function ItemsPage() {
               <textarea maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </label>
             <label>
-              <span>Preço (R$)</span>
-              <input type="text" inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+              <span>Preço</span>
+              <PriceInput value={form.price} onChange={(price) => setForm({ ...form, price })} />
+            </label>
+            <label>
+              <span>Link de referência (opcional)</span>
+              <input type="url" inputMode="url" maxLength={2000} placeholder="https://loja.com/produto" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} />
             </label>
             <div className="modal-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setEditing(null)}>

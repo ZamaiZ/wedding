@@ -29,3 +29,25 @@ export function parsePriceToCents(raw: string | number | null | undefined): numb
   const total = Number(whole) * 100 + Number(cents)
   return Number.isSafeInteger(total) && total > 0 ? total : null
 }
+
+/** Máximo de dígitos digitáveis: 9 dígitos = R$ 9.999.999,99, abaixo do limite do `integer` do banco. */
+const MAX_PRICE_DIGITS = 9
+
+/** "1234" -> "12,34"; "123492" -> "1.234,92". Preço em centavos, com milhar. */
+export function formatCentsMask(cents: number | null): string {
+  if (cents == null || cents <= 0) return ''
+  const s = String(cents).padStart(3, '0')
+  const reais = s.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${reais},${s.slice(-2)}`
+}
+
+/**
+ * Máscara de preço em BRL: só dígitos, cada dígito entra pela direita (1 -> 0,01; 123492 -> 1.234,92).
+ * Devolve os centavos inteiros (o que vai para o banco) e o texto mascarado do campo.
+ */
+export function maskCentsInput(raw: string): { cents: number | null; text: string } {
+  const digits = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_PRICE_DIGITS)
+  if (!digits) return { cents: null, text: '' }
+  const cents = Number(digits)
+  return { cents, text: formatCentsMask(cents) }
+}

@@ -53,6 +53,9 @@
 /* ---------- detalhe ---------- */
 .item-modal { padding-top: 1.6rem; }
 .item-hero { width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 2px; background: var(--linen); }
+.item-ref { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; font: 400 0.78rem var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); text-decoration: none; border-bottom: 1px solid rgba(185, 163, 122, 0.55); padding-bottom: 2px; }
+.item-ref:hover { color: var(--ink); border-color: var(--gold); }
+.item-ref svg { font-size: 0.7rem; }
 .item-video { width: 100%; border-radius: 2px; margin-top: 0.75rem; }
 .thumbs { display: flex; gap: 0.5rem; margin: 0.7rem 0; overflow-x: auto; }
 .thumbs button { flex: 0 0 56px; height: 56px; padding: 0; border-radius: 2px; overflow: hidden; border: 1px solid transparent; cursor: pointer; background: none; opacity: 0.7; transition: opacity 0.2s ease; }

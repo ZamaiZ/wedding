@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FaBoxOpen, FaChartPie, FaGift, FaLink, FaRegCircleCheck, FaUpRightFromSquare } from 'react-icons/fa6'
+import { FaBoxOpen, FaChartPie, FaGift, FaPlus, FaRegCircleCheck, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { siteConfig } from '../../config/site'
 import { supabase } from '../../lib/supabase'
@@ -104,13 +104,13 @@ export function DashboardPage() {
             <h2 id="quick-title">Atalhos</h2>
           </div>
           <div className="quick">
-            <Link to="/admin/importar" className="quick-link">
+            <Link to="/admin/novo" className="quick-link">
               <span className="tile">
-                <FaLink aria-hidden="true" />
+                <FaPlus aria-hidden="true" />
               </span>
               <span>
-                <b>Importar links</b>
-                <small>Adicione presentes colando os links das lojas</small>
+                <b>Novo item</b>
+                <small>Cadastre presentes com foto, preço e link</small>
               </span>
             </Link>
             <Link to="/admin/itens" className="quick-link">

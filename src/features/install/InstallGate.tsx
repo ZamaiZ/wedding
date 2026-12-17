@@ -20,17 +20,17 @@ const monogram = `${siteConfig.couple.a[0]}&${siteConfig.couple.b[0]}`
  * Em qualquer outro caso (app já instalado, iPhone, outro navegador) não aparece nada e o envelope abre direto.
  */
 export function InstallGate({ code, children }: { code: string; children: ReactNode }) {
-  const [step, setStep] = useState<'wait' | 'ask' | 'done'>(() => (canPrompt() ? 'wait' : 'done'))
+  const [step, setStep] = useState<'wait' | 'ask' | 'installed' | 'done'>(() => (canPrompt() ? 'wait' : 'done'))
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null)
 
   useEffect(() => {
-    if (step === 'done') return
+    if (step === 'done' || step === 'installed') return
     const onPrompt = (e: Event) => {
       e.preventDefault()
       setPrompt(e as InstallPromptEvent) // se o convidado fechar o convite do Chrome sem instalar, o Chrome pode mandar outro evento: o diálogo continua
       setStep('ask')
     }
-    const onInstalled = () => setStep('done')
+    const onInstalled = () => setStep('installed')
     const id = window.setTimeout(() => setStep((s) => (s === 'wait' ? 'done' : s)), WAIT_MS)
     window.addEventListener('beforeinstallprompt', onPrompt)
     window.addEventListener('appinstalled', onInstalled)
@@ -53,7 +53,7 @@ export function InstallGate({ code, children }: { code: string; children: ReactN
     try {
       await prompt.prompt()
       const { outcome } = await prompt.userChoice
-      if (outcome === 'accepted') setStep('done')
+      if (outcome === 'accepted') setStep('installed')
       else window.location.reload() // o evento já foi gasto: recarregar traz um novo, e o diálogo volta
     } catch {
       window.location.reload()
@@ -64,17 +64,22 @@ export function InstallGate({ code, children }: { code: string; children: ReactN
   return (
     <>
       <AccessChecking />
-      {step === 'ask' && (
+      {(step === 'ask' || step === 'installed') && (
         <Modal onClose={() => {}} closeOnBackdrop={false} labelledBy="install-title" className="thanks-modal">
           <div className="thanks-seal" aria-hidden="true">
             <WaxSeal size={92} monogram={monogram} />
           </div>
-          <h2 id="install-title">{siteConfig.install.title}</h2>
-          <p>{siteConfig.install.body}</p>
-          <div className="install-actions">
-            <button type="button" className="btn btn-primary" data-autofocus disabled={!prompt} onClick={install}>
-              {siteConfig.install.cta}
-            </button>
+          {/* a chave refaz o bloco: a troca da mensagem entra com animação, sem fechar o diálogo */}
+          <div key={step} className="install-swap">
+            <h2 id="install-title">{step === 'installed' ? siteConfig.install.doneTitle : siteConfig.install.title}</h2>
+            <p>{step === 'installed' ? siteConfig.install.doneBody : siteConfig.install.body}</p>
+            {step === 'ask' && (
+              <div className="install-actions">
+                <button type="button" className="btn btn-primary" data-autofocus disabled={!prompt} onClick={install}>
+                  {siteConfig.install.cta}
+                </button>
+              </div>
+            )}
           </div>
         </Modal>
       )}

@@ -21,7 +21,9 @@ const defaultDeps = (): AuthDeps => ({
     return { user: data.user }
   },
   isAdminEmail: async (email) => {
-    const { data } = await serviceClient().from('admins').select('email').eq('email', email).maybeSingle()
+    const { data, error } = await serviceClient().from('admins').select('email').eq('email', email).maybeSingle()
+    // Sem este log, uma chave de serviço errada vira um 403 mudo.
+    if (error) console.error('admins lookup failed:', error.code, error.message)
     return !!data
   },
 })

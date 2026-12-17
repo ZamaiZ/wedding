@@ -576,3 +576,38 @@ html[data-admin-theme='dark'] .admin-app {
   to { clip-path: circle(var(--admin-reveal-radius, 150vmax) at var(--admin-reveal-x, 50vw) var(--admin-reveal-y, 50vh)); filter: blur(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(root), ::view-transition-new(root) { animation-duration: 0.01ms !important; } }
+
+/* ---------- mensagem do WhatsApp ---------- */
+.modal.wa-modal { width: min(560px, 100%); }
+.wa-lead { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.wa-lead-ico { color: #1f8f4e; }
+.wa-modal textarea { min-height: 120px; line-height: 1.55; }
+.wa-vars { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.wa-chip { display: inline-flex; align-items: baseline; gap: 0.45rem; min-height: 38px; padding: 0 0.85rem; border: 1px solid var(--a-line-strong); border-radius: 99px; background: var(--a-card); color: var(--a-ink); cursor: pointer; touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease; }
+.wa-chip:hover { border-color: var(--a-gold); background: var(--a-warm); }
+.wa-chip:active { transform: scale(0.96); }
+.wa-chip code { font: 650 0.86rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--a-gold-deep); }
+.wa-chip small { color: var(--a-muted); font-size: 0.74rem; }
+.wa-count { margin-left: auto; font-size: 0.74rem; color: var(--a-muted); font-variant-numeric: tabular-nums; }
+.wa-modal .field-hint { margin: 0.5rem 0 0; }
+.wa-preview { margin: 1rem 0 1.1rem; padding: 0.9rem 0.9rem 1rem; border-radius: 16px; background: #efe7da; background-image: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.45), transparent 55%); }
+html[data-admin-theme='dark'] .wa-preview { background: #14201b; background-image: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.04), transparent 55%); }
+.wa-preview-label { display: block; margin-bottom: 0.6rem; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--a-muted); }
+.wa-chat { display: flex; justify-content: flex-end; }
+.wa-bubble { position: relative; max-width: 92%; padding: 0.55rem 0.75rem 1.35rem 0.75rem; border-radius: 12px 12px 3px 12px; background: #d9fdd3; color: #111b21; font-size: 0.94rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12); animation: wa-pop 0.32s var(--a-ease) both; }
+html[data-admin-theme='dark'] .wa-bubble { background: #144d37; color: #e9edef; }
+.wa-link { color: #027eb5; text-decoration: underline; text-underline-offset: 2px; }
+html[data-admin-theme='dark'] .wa-link { color: #53bdeb; }
+.wa-empty { color: #667781; font-style: italic; }
+.wa-time { position: absolute; right: 0.6rem; bottom: 0.3rem; display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.66rem; color: #667781; }
+.wa-time svg { color: #53bdeb; font-size: 0.6rem; }
+@keyframes wa-pop { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+.wa-actions .wa-reset { margin-right: auto; flex: 0 0 auto; }
+@media (max-width: 600px) { .wa-actions .wa-reset { flex: 1 1 100%; margin-right: 0; order: 3; } }
+
+.btn-wa svg { color: #1f8f4e; }
+html[data-admin-theme='dark'] .btn-wa svg { color: #5fd08a; }
+.icon-btn.is-whats.is-soft { color: var(--a-ink-soft); }
+.icon-btn.is-whats.is-soft:hover { color: #fff; }

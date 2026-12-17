@@ -83,7 +83,7 @@ O site avisa os convidados que os dados são apagados depois do casamento. Cumpr
 
 ## 6. WhatsApp nos convites
 
-A migração `0010_invite_phone.sql` adiciona a coluna `phone` aos convites. Aplique-a junto com o deploy (a página de convites lê essa coluna). A mensagem enviada pelo WhatsApp é editável em `src/config/site.ts` (`inviteWhatsapp.message`, com `{nome}` e `{link}`).
+A migração `0010_invite_phone.sql` adiciona a coluna `phone` aos convites. Aplique-a junto com o deploy (a página de convites lê essa coluna). A mensagem do WhatsApp se edita no painel (Convites → Mensagem do WhatsApp, com `$nome` e `$link`) e fica salva no banco pela migração `0011_app_settings.sql`; o texto padrão está em `src/config/site.ts` (`inviteWhatsapp.message`).
 
 ## 7. App instalável (PWA)
 

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaPen, FaTrash, FaWhatsapp } from 'react-icons/fa6'
+import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaMessage, FaPen, FaTrash, FaWhatsapp } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
 import { caretAfterFormat, formatInviteText, MAX_LABEL, MAX_LINES, parseInviteText } from '../../lib/inviteLines'
 import { formatPhoneBR, inviteWhatsapp, maskPhone } from '../../lib/phone'
 import { supabase } from '../../lib/supabase'
 import { whatsappUrl } from '../../lib/whatsapp'
+import { InviteMessageModal } from './InviteMessageModal'
+import { useInviteMessage } from './useInviteMessage'
 import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
@@ -27,6 +29,8 @@ async function copy(text: string) {
 /** Links de convite: cada linha do campo vira um convite com link próprio; o texto aparece no envelope ("Para: …"). */
 export function InvitesPage() {
   const [invites, setInvites] = useState<Invite[] | null>(null)
+  const { template, save: saveTemplate } = useInviteMessage()
+  const [msgOpen, setMsgOpen] = useState(false)
   const [raw, setRaw] = useState('')
   const area = useRef<HTMLTextAreaElement>(null)
   const caret = useRef<number | null>(null)
@@ -112,6 +116,20 @@ export function InvitesPage() {
     else setError('Não foi possível copiar. Selecione o link e copie à mão.')
   }
 
+  const waLink = (i: Invite) => whatsappUrl(template, i.phone!, i.label, linkOf(i.code))
+  const shownWithPhone = useMemo(() => shown.filter((i) => i.phone), [shown])
+
+  async function copyWa(i: Invite) {
+    if (await copy(waLink(i))) flash(`wa-${i.id}`)
+    else setError('Não foi possível copiar. Tente de novo.')
+  }
+
+  async function copyAllWa() {
+    if (!shownWithPhone.length) return
+    if (await copy(shownWithPhone.map((i) => `${i.label}: ${waLink(i)}`).join('\n'))) flash('wa-all')
+    else setError('Não foi possível copiar.')
+  }
+
   async function copyAll() {
     if (!shown.length) return
     if (await copy(shown.map((i) => `${i.label}: ${linkOf(i.code)}`).join('\n'))) flash('all')
@@ -127,9 +145,17 @@ export function InvitesPage() {
         title="Convites"
         subtitle={invites ? `${invites.length} ${invites.length === 1 ? 'convite' : 'convites'}` : 'Um link diferente para cada convidado ou família.'}
         actions={
-          <button type="button" className="btn btn-ghost" onClick={() => void copyAll()} disabled={shown.length === 0}>
-            {copied === 'all' ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />} {copied === 'all' ? 'Copiado' : 'Copiar todos'}
-          </button>
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setMsgOpen(true)}>
+              <FaMessage aria-hidden="true" /> Mensagem do WhatsApp
+            </button>
+            <button type="button" className="btn btn-ghost btn-wa" onClick={() => void copyAllWa()} disabled={shownWithPhone.length === 0} title="Copia uma linha por convite com número: nome e link do WhatsApp">
+              {copied === 'wa-all' ? <FaCheck aria-hidden="true" /> : <FaWhatsapp aria-hidden="true" />} {copied === 'wa-all' ? 'Copiado' : 'Copiar links do WhatsApp'}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void copyAll()} disabled={shown.length === 0}>
+              {copied === 'all' ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />} {copied === 'all' ? 'Copiado' : 'Copiar todos'}
+            </button>
+          </>
         }
       />
       {error && (
@@ -223,7 +249,7 @@ export function InvitesPage() {
                           {i.phone && (
                             <a
                               className="icon-btn is-whats"
-                              href={whatsappUrl(i.phone, i.label, linkOf(i.code))}
+                              href={waLink(i)}
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Enviar o convite de ${i.label} pelo WhatsApp (abre em nova aba)`}
@@ -231,6 +257,11 @@ export function InvitesPage() {
                             >
                               <FaWhatsapp aria-hidden="true" />
                             </a>
+                          )}
+                          {i.phone && (
+                            <button type="button" className="icon-btn is-whats is-soft" aria-label={`Copiar link do WhatsApp de ${i.label}`} title="Copiar link do WhatsApp" onClick={() => void copyWa(i)}>
+                              {copied === `wa-${i.id}` ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
+                            </button>
                           )}
                           <button type="button" className="icon-btn" aria-label={`Copiar link de ${i.label}`} title="Copiar link" onClick={() => void copyOne(i)}>
                             {copied === i.id ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
@@ -260,6 +291,8 @@ export function InvitesPage() {
           )}
         </>
       )}
+
+      {msgOpen && <InviteMessageModal template={template} onSave={saveTemplate} onClose={() => setMsgOpen(false)} />}
 
       {editing && (
         <Modal onClose={() => setEditing(null)} labelledBy="inv-edit-title" className="admin-app admin-modal">

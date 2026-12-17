@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z } from 'zod'
 import type { ExtractedItem } from '../src/types.js'
@@ -94,19 +95,22 @@ async function extractOne(url: string, deps: ExtractDeps): Promise<ExtractedItem
 export async function handleExtract(
   input: unknown,
   ctx: { authHeader?: string; deps: ExtractDeps },
-): Promise<{ status: number; body: { results: ExtractedItem[] } | { error: string } }> {
+): Promise<{ status: number; body: { results: ExtractedItem[] } | { error: string; code?: string }; log?: Record<string, unknown> }> {
   let admin: { email: string }
   try {
     admin = await ctx.deps.requireAdmin(ctx.authHeader)
   } catch (e) {
-    const status = e instanceof HttpError ? e.status : 401
-    return { status, body: { error: status === 403 ? 'forbidden' : 'unauthorized' } }
+    if (e instanceof HttpError) {
+      const error = e.status === 403 ? 'forbidden' : e.status === 500 ? 'internal' : 'unauthorized'
+      return { status: e.status, body: { error, code: e.code }, log: { stage: 'auth', code: e.code, detail: e.detail } }
+    }
+    return { status: 401, body: { error: 'unauthorized', code: 'invalid_token' }, log: { stage: 'auth', code: 'invalid_token', detail: e instanceof Error ? e.message : String(e) } }
   }
   const parsed = bodySchema.safeParse(input)
-  if (!parsed.success) return { status: 400, body: { error: 'invalid_request' } }
-  if (!(await ctx.deps.rateLimit(`extract:${admin.email}`, 60, 3600))) return { status: 429, body: { error: 'rate_limited' } }
+  if (!parsed.success) return { status: 400, body: { error: 'invalid_request', code: 'invalid_request' }, log: { stage: 'validate' } }
+  if (!(await ctx.deps.rateLimit(`extract:${admin.email}`, 60, 3600))) return { status: 429, body: { error: 'rate_limited', code: 'rate_limited' }, log: { stage: 'rate_limit', admin: admin.email } }
   const results = await mapLimit(parsed.data.urls, CONCURRENCY, (u) => extractOne(u, ctx.deps))
-  return { status: 200, body: { results } }
+  return { status: 200, body: { results }, log: { stage: 'done', admin: admin.email, urls: parsed.data.urls.length, failed: results.filter((r) => r.status === 'failed').length } }
 }
 
 const realDeps: ExtractDeps = {
@@ -117,15 +121,24 @@ const realDeps: ExtractDeps = {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Mesmo id que a Vercel mostra nos logs (x-vercel-id); o cliente recebe de volta no corpo e no cabeçalho.
+  const requestId = String(req.headers['x-vercel-id'] ?? randomUUID())
+  const started = Date.now()
+  const log = (level: 'info' | 'error', data: Record<string, unknown>) =>
+    console[level](JSON.stringify({ route: '/api/extract', requestId, ms: Date.now() - started, ...data }))
   res.setHeader('Cache-Control', 'no-store')
+  res.setHeader('x-request-id', requestId)
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
-    return res.status(405).json({ error: 'method_not_allowed' })
+    log('info', { status: 405, stage: 'method' })
+    return res.status(405).json({ error: 'method_not_allowed', code: 'method_not_allowed', requestId })
   }
   try {
     const r = await handleExtract(req.body, { authHeader: req.headers.authorization, deps: realDeps })
-    return res.status(r.status).json(r.body)
-  } catch {
-    return res.status(500).json({ error: 'internal' })
+    log(r.status >= 400 ? 'error' : 'info', { status: r.status, ...r.log })
+    return res.status(r.status).json({ ...r.body, requestId })
+  } catch (e) {
+    log('error', { status: 500, stage: 'unhandled', code: 'internal', detail: e instanceof Error ? e.message : String(e) })
+    return res.status(500).json({ error: 'internal', code: 'internal', requestId })
   }
 }

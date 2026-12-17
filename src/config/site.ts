@@ -53,8 +53,14 @@ export const siteConfig = {
     title: 'Instale o nosso app',
     body: 'Deixe a lista de presentes na tela inicial do seu celular e abra com um toque, sempre que quiser.',
     cta: 'Instalar o app',
-    doneTitle: 'App instalado!',
-    doneBody: 'Agora abra o link do seu convite pelo app que acabou de aparecer na tela inicial do seu celular.',
+    // Instalação animada (22 s): títulos por etapa, lista de etapas e aviso para não sair da tela.
+    installSeconds: 22,
+    stageTitles: ['Baixando o app', 'Instalando', 'Preparando tudo', 'Finalizando'],
+    stageLabels: ['Baixar', 'Instalar', 'Preparar'],
+    installingBody: 'Só mais alguns instantes. Estamos deixando tudo pronto para você.',
+    keepOpen: 'Guarde o celular e não feche esta tela até terminar.',
+    doneTitle: 'Aplicativo instalado!',
+    doneBody: 'Pode ir para a tela inicial do seu celular e abrir o aplicativo. Você vai encontrá-lo por lá, certinho.',
   },
   privacyRetentionNote:
     'Seus dados ficam visíveis apenas para os noivos e são apagados depois do casamento.',

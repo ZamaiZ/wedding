@@ -81,6 +81,75 @@ body, .linen {
 .install-swap { animation: install-swap 0.5s var(--ease-out) both; }
 @keyframes install-swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .install-actions { display: grid; gap: 0.6rem; margin-top: 1.2rem; }
+
+/* ---------- instalação animada ---------- */
+.install-modal::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 55%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(185, 163, 122, 0.22), transparent); animation: inst-glow 5s ease-in-out infinite alternate;
+}
+@keyframes inst-glow { from { opacity: 0.45; } to { opacity: 1; } }
+.install-modal > * { position: relative; }
+.install-modal p { margin: 0.2rem 0 0; color: var(--ink-soft); }
+.inst-seal { position: relative; width: 132px; height: 132px; margin: -0.4rem auto 0.2rem; display: grid; place-items: center; }
+.inst-seal .wax { animation: inst-breathe 2.6s ease-in-out infinite; }
+@keyframes inst-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+.inst-ring { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.inst-ring circle { fill: none; stroke-width: 2.5; }
+.inst-ring-bg { stroke: rgba(185, 163, 122, 0.25); }
+.inst-ring-fg { stroke: var(--gold); stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(185, 163, 122, 0.7)); }
+.inst-orbit { position: absolute; inset: 0; animation: inst-spin 3.2s linear infinite; }
+.inst-orbit::after {
+  content: ''; position: absolute; top: 3px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 10px 3px rgba(185, 163, 122, 0.85);
+}
+@keyframes inst-spin { to { transform: rotate(360deg); } }
+.inst-dots i { font-style: normal; animation: inst-dot 1.3s ease-in-out infinite; }
+.inst-dots i:nth-child(2) { animation-delay: 0.18s; }
+.inst-dots i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes inst-dot { 0%, 70%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+.inst-pct { margin: 0.9rem 0 0.5rem; font-family: var(--font-display); font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.inst-pct small { font-size: 1.1rem; margin-left: 0.15rem; color: var(--gold-deep); }
+.inst-bar { height: 5px; border-radius: 99px; background: rgba(185, 163, 122, 0.22); overflow: hidden; }
+.inst-bar span {
+  position: relative; display: block; height: 100%; width: 100%; transform-origin: left; border-radius: inherit;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+}
+.inst-bar span::after {
+  content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  transform: translateX(-100%); animation: inst-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes inst-shimmer { to { transform: translateX(100%); } }
+.inst-steps { list-style: none; display: flex; justify-content: center; gap: 1.1rem; margin: 1.1rem 0 0; padding: 0; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--stone); }
+.inst-steps li { display: flex; align-items: center; gap: 0.4rem; transition: color 0.4s ease; }
+.inst-steps li.is-now { color: var(--ink); }
+.inst-steps li.is-done { color: var(--sage-deep); }
+.inst-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: background-color 0.4s ease, border-color 0.4s ease; }
+.is-now .inst-dot { animation: inst-pulse 1.4s ease-in-out infinite; }
+@keyframes inst-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 163, 122, 0.55); } 50% { box-shadow: 0 0 0 6px rgba(185, 163, 122, 0); } }
+.inst-dot svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset 0.5s var(--ease-out) 0.1s; }
+.is-done .inst-dot { background: var(--sage-deep); border-color: var(--sage-deep); }
+.is-done .inst-dot svg { stroke-dashoffset: 0; }
+.inst-keep {
+  margin: 1.2rem 0 0 !important; padding: 0.6rem 0.8rem; font-size: 0.88rem; color: var(--gold-deep) !important;
+  border: 1px dashed rgba(185, 163, 122, 0.7); border-radius: 2px; animation: inst-keep 2.4s ease-in-out infinite;
+}
+@keyframes inst-keep { 0%, 100% { background: rgba(185, 163, 122, 0); } 50% { background: rgba(185, 163, 122, 0.14); } }
+.inst-seal-done .wax { animation: stamp 0.9s var(--ease-out) both; }
+.inst-check {
+  position: absolute; right: 18px; bottom: 16px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sage-deep); box-shadow: 0 0 0 3px var(--paper), 0 8px 18px -6px rgba(43, 42, 40, 0.5); animation: inst-pop 0.6s var(--ease-out) 0.5s both;
+}
+.inst-check svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: inst-draw 0.5s ease-out 0.85s forwards; }
+@keyframes inst-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes inst-draw { to { stroke-dashoffset: 0; } }
+.inst-spark {
+  position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--gold);
+  opacity: 0; animation: inst-burst 1.3s var(--ease-out) var(--d) 0.5s both;
+}
+@keyframes inst-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-28px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scale(0.2); }
+}
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem;
   background: rgba(43, 42, 40, 0.5); backdrop-filter: blur(6px); animation: fade-in 0.3s ease both;

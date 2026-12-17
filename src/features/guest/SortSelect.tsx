@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { useBackClose } from '../../hooks/useBackClose'
 import type { SortMode } from '../../types'
 
 const OPTIONS: Array<{ value: SortMode; label: string }> = [
@@ -22,6 +23,7 @@ export function SortSelect({ value, onChange }: { value: SortMode; onChange: (m:
   const selected = Math.max(0, OPTIONS.findIndex((o) => o.value === value))
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(selected)
+  useBackClose(open, () => setOpen(false))
 
   useEffect(() => {
     if (!open) return

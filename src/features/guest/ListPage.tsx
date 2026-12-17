@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
+import { useInvitePhone } from '../../hooks/useInvitePhone'
 import { siteConfig } from '../../config/site'
 import { useInviteContext } from '../access/InviteContext'
 import { BackButton } from '../intro/BackButton'
@@ -21,6 +22,7 @@ type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'f
 export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
   const { code } = useInviteContext()
   const { items, status, refetch } = useAvailableItems(code)
+  const invitePhone = useInvitePhone(code)
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
   const [notice, setNotice] = useState<string | null>(null)
@@ -167,6 +169,7 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
       {view.kind === 'form' && (
         <ReserveForm
           item={view.item}
+          phone={invitePhone}
           onCancel={() => setView({ kind: 'detail', item: view.item })}
           onDone={() => setView({ kind: 'thanks' })}
           onConflict={() => {

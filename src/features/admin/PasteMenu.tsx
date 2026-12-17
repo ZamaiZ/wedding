@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { IconType } from 'react-icons'
 import { FaCircleCheck, FaPaste, FaTriangleExclamation } from 'react-icons/fa6'
+import { useBackClose } from '../../hooks/useBackClose'
 
 type Labels = { idle: [string, string]; ok: [string, string]; empty: [string, string] }
 type Props = { x: number; y: number; onPaste: () => Promise<boolean>; onClose: () => void; Icon?: IconType; labels?: Labels; aria?: string }
@@ -20,6 +21,7 @@ export function PasteMenu({ x, y, onPaste, onClose, Icon = FaPaste, labels = PAS
   const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'empty'>('idle')
   const ref = useRef<HTMLDivElement>(null)
   const host = document.querySelector('.admin-app') ?? document.body
+  useBackClose(true, onClose)
 
   // acima do dedo (a mão não cobre o menu); se faltar espaço, abaixo. Nunca fora da tela.
   const vw = window.innerWidth

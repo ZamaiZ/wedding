@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import { useBackClose } from './useBackClose'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -6,6 +7,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  useBackClose(true, onClose) // voltar do celular/navegador fecha o diálogo em vez de navegar
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null

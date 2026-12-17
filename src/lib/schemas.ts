@@ -7,7 +7,14 @@ z.config({ jitless: true })
 export const reservationSchema = z.object({
   itemId: z.string().uuid(),
   name: z.string().trim().min(2).max(100),
-  email: z.string().trim().toLowerCase().max(254).email(),
+  /** Opcional: vazio vira null. Preenchido, precisa ser um e-mail válido. */
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .refine((v) => v === '' || z.email().safeParse(v).success)
+    .transform((v) => v || null),
   phone: z
     .string()
     .transform((v, ctx) => {

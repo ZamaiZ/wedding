@@ -4,7 +4,7 @@ import type { ReserveResult } from '../src/types.js'
 import { rateLimit } from './_lib/ratelimit.js'
 import { serviceClient } from './_lib/supabase.js'
 
-export type ReserveArgs = { itemId: string; name: string; phone: string; email: string }
+export type ReserveArgs = { itemId: string; name: string; phone: string; email: string | null }
 export type ReserveDeps = {
   rateLimit: (key: string, limit: number, windowSeconds: number) => Promise<boolean>
   /** O código é de um convite que existe? Só quem chegou por um link válido pode reservar. */

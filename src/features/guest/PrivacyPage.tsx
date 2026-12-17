@@ -7,7 +7,7 @@ export function PrivacyPage() {
       <h1>Aviso de privacidade</h1>
       <p>
         Este site é a lista de presentes do casamento de {siteConfig.couple.a} e {siteConfig.couple.b}. Ao escolher um presente, você nos
-        informa seu nome, e-mail e telefone.
+        informa seu nome e telefone (já preenchidos pelo seu convite) e, se quiser, seu e-mail.
       </p>
       <ul>
         <li>
@@ -20,8 +20,7 @@ export function PrivacyPage() {
           <strong>Por quanto tempo:</strong> {siteConfig.privacyRetentionNote}
         </li>
         <li>
-          <strong>Seus direitos:</strong> pedir acesso, correção ou exclusão dos seus dados falando com os noivos:{' '}
-          <a href={siteConfig.contact.href}>{siteConfig.contact.label}</a>.
+          <strong>Seus direitos:</strong> pedir acesso, correção ou exclusão dos seus dados falando diretamente com os noivos.
         </li>
       </ul>
       {/* O link do formulário abre esta página em outra aba: só há para onde voltar se houver histórico. */}

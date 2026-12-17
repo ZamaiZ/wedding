@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { FaCircleCheck } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
 import { reserveItem } from '../../lib/api'
 import { useInviteContext } from '../access/InviteContext'
@@ -9,7 +10,7 @@ import type { PublicItem } from '../../types'
 type Field = 'name' | 'email' | 'phone' | 'consent'
 const FIELD_ERRORS: Record<Field, string> = {
   name: 'Informe seu nome completo.',
-  email: 'E-mail inválido.',
+  email: 'E-mail inválido. Confira ou deixe em branco.',
   phone: 'Telefone inválido. Use DDD, por exemplo (11) 99999-8888.',
   consent: 'É preciso aceitar o aviso de privacidade.',
 }
@@ -21,11 +22,19 @@ const FAILURE: Record<string, string> = {
   error: 'Algo deu errado do nosso lado. Tente novamente em instantes.',
 }
 
-type Props = { item: PublicItem; onDone: () => void; onConflict: () => void; onCancel: () => void }
+/** `phone` é o WhatsApp do convite (já com máscara), se houver. */
+type Props = { item: PublicItem; phone?: string; onDone: () => void; onConflict: () => void; onCancel: () => void }
 
-export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
-  const { code } = useInviteContext()
-  const [values, setValues] = useState({ name: '', email: '', phone: '' })
+export function ReserveForm({ item, phone = '', onDone, onConflict, onCancel }: Props) {
+  const { code, label } = useInviteContext()
+  // Nome (texto do convite) e telefone (WhatsApp do convite) já vêm preenchidos; só o e-mail, opcional, fica para o convidado.
+  const [values, setValues] = useState({ name: label, email: '', phone })
+  const phoneTouched = useRef(false)
+  useEffect(() => {
+    // o telefone pode chegar depois do formulário abrir: preenche, a menos que a pessoa já tenha mexido nele
+    if (phone && !phoneTouched.current) setValues((v) => ({ ...v, phone }))
+  }, [phone])
+  const prefilled = !!label.trim() || !!phone
   const [consent, setConsent] = useState(false)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [failure, setFailure] = useState<string | null>(null)
@@ -60,7 +69,7 @@ export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
     const result = await reserveItem({
       itemId: item.id,
       name: parsed.data.name,
-      email: parsed.data.email,
+      email: parsed.data.email ?? '',
       phone: values.phone,
       code,
       consent: true,
@@ -77,23 +86,34 @@ export function ReserveForm({ item, onDone, onConflict, onCancel }: Props) {
     <Modal onClose={onCancel} labelledBy="reserve-title" className="reserve-modal">
       <h2 id="reserve-title">Quase lá!</h2>
       <p className="reserve-intro">
-        Você vai presentear os noivos com <strong>{item.title}</strong>. Deixe seus dados para eles saberem de quem foi o carinho.
+        Você vai presentear os noivos com <strong>{item.title}</strong>.
       </p>
+      {prefilled && (
+        <p className="reserve-note">
+          <FaCircleCheck aria-hidden="true" />
+          <span>Já preenchemos seus dados. Confira e, se quiser, deixe seu e-mail.</span>
+        </p>
+      )}
       <form onSubmit={submit} noValidate className="reserve-form">
         <label>
           <span>Nome completo</span>
-          <input type="text" autoComplete="name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} aria-invalid={!!errors.name} data-autofocus />
+          <input type="text" autoComplete="name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} aria-invalid={!!errors.name} />
           {errors.name && <small className="field-error">{errors.name}</small>}
         </label>
         <label>
-          <span>E-mail</span>
-          <input type="email" autoComplete="email" inputMode="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} aria-invalid={!!errors.email} />
-          {errors.email && <small className="field-error">{errors.email}</small>}
+          <span>Telefone (com DDD)</span>
+          <input type="tel" autoComplete="tel-national" inputMode="tel" value={values.phone} onChange={(e) => {
+              phoneTouched.current = true
+              setValues({ ...values, phone: maskPhone(e.target.value) })
+            }} aria-invalid={!!errors.phone} />
+          {errors.phone && <small className="field-error">{errors.phone}</small>}
         </label>
         <label>
-          <span>Telefone (com DDD)</span>
-          <input type="tel" autoComplete="tel-national" inputMode="tel" value={values.phone} onChange={(e) => setValues({ ...values, phone: maskPhone(e.target.value) })} aria-invalid={!!errors.phone} />
-          {errors.phone && <small className="field-error">{errors.phone}</small>}
+          <span>
+            E-mail <em className="opt">opcional</em>
+          </span>
+          <input type="email" autoComplete="email" inputMode="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} aria-invalid={!!errors.email} data-autofocus={prefilled || undefined} />
+          {errors.email && <small className="field-error">{errors.email}</small>}
         </label>
 
         {/* Isca para robôs: invisível e fora da ordem de tabulação. */}

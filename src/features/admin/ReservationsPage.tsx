@@ -12,7 +12,7 @@ type Reservation = {
   item_id: string
   guest_name: string
   guest_phone: string
-  guest_email: string
+  guest_email: string | null
   created_at: string
   released_at: string | null
   items: { title: string } | { title: string }[] | null
@@ -55,7 +55,7 @@ export function ReservationsPage() {
   function exportCsv() {
     downloadCsv(
       'reservas.csv',
-      toCsv((rows ?? []).map((r) => ({ Item: titleOf(r), Nome: r.guest_name, Telefone: r.guest_phone, Email: r.guest_email, Data: when(r.created_at), Situacao: r.released_at ? 'Liberado' : 'Ativa' }))),
+      toCsv((rows ?? []).map((r) => ({ Item: titleOf(r), Nome: r.guest_name, Telefone: r.guest_phone, Email: r.guest_email ?? '', Data: when(r.created_at), Situacao: r.released_at ? 'Liberado' : 'Ativa' }))),
     )
   }
 
@@ -125,7 +125,7 @@ export function ReservationsPage() {
                             <FaWhatsapp aria-hidden="true" />
                           </a>
                         </span>
-                        <small className="muted">{r.guest_email}</small>
+                        {r.guest_email && <small className="muted">{r.guest_email}</small>}
                       </td>
                       <td data-label="Quando">{when(r.created_at)}</td>
                       <td className="col-actions">
@@ -164,7 +164,7 @@ export function ReservationsPage() {
                           </td>
                           <td data-label="Convidado">
                             {r.guest_name}
-                            <small className="muted">{r.guest_email}</small>
+                            {r.guest_email && <small className="muted">{r.guest_email}</small>}
                           </td>
                           <td data-label="Reservado">{when(r.created_at)}</td>
                           <td data-label="Liberado">{when(r.released_at!)}</td>

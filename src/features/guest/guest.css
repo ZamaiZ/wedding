@@ -135,6 +135,13 @@
 
 /* ---------- reserva ---------- */
 .reserve-intro { margin-top: 0; color: var(--ink-soft); }
+.reserve-note {
+  display: flex; align-items: flex-start; gap: 0.6rem; margin: 0 0 1.1rem; padding: 0.7rem 0.9rem; border-radius: 2px;
+  background: rgba(138, 148, 124, 0.14); border: 1px solid rgba(85, 96, 74, 0.28); color: var(--sage-deep); font-size: 0.92rem; line-height: 1.4;
+  animation: install-swap 0.5s var(--ease-out) both;
+}
+.reserve-note svg { flex: none; margin-top: 0.15rem; font-size: 0.95rem; }
+.reserve-form label > span .opt { margin-left: 0.4rem; font: italic 400 0.8rem var(--font-display); letter-spacing: 0.02em; text-transform: none; color: var(--gold-deep); }
 .reserve-form { display: grid; gap: 1rem; }
 .reserve-form label { display: grid; gap: 0.3rem; font-size: 0.95rem; }
 .reserve-form label > span { font: 400 0.74rem var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
@@ -146,6 +153,7 @@
 .reserve-form input[aria-invalid='true'] { border-color: #a23c27; }
 .field-error { color: #94361f; font-size: 0.92rem; }
 .consent { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 0.65rem !important; }
+.consent a { color: var(--gold-deep); text-underline-offset: 3px; }
 .consent input { width: 22px; height: 22px; margin-top: 0.15rem; accent-color: var(--sage-deep); }
 .consent span { font: 300 0.95rem var(--font-sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ink) !important; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

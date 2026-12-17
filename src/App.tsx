@@ -17,6 +17,7 @@ const NewItemsPage = lazy(() => import('./features/admin/NewItemsPage').then((m)
 const ItemsPage = lazy(() => import('./features/admin/ItemsPage').then((m) => ({ default: m.ItemsPage })))
 const Login = lazy(() => import('./features/admin/Login').then((m) => ({ default: m.Login })))
 const ReservationsPage = lazy(() => import('./features/admin/ReservationsPage').then((m) => ({ default: m.ReservationsPage })))
+const PasswordPage = lazy(() => import('./features/admin/PasswordPage').then((m) => ({ default: m.PasswordPage })))
 const InvitesPage = lazy(() => import('./features/admin/InvitesPage').then((m) => ({ default: m.InvitesPage })))
 
 /** A abertura e a lista: só existem para quem chegou por um link de convite válido (já conferido em `InviteGate`). */
@@ -83,6 +84,7 @@ export default function App() {
         <Route path="importar" element={<Navigate to="/admin/novo" replace />} />
         <Route path="reservas" element={<ReservationsPage />} />
         <Route path="convites" element={<InvitesPage />} />
+        <Route path="senha" element={<PasswordPage />} />
       </Route>
       <Route path="*" element={<AccessPage reason="none" />} />
     </Routes>

@@ -78,10 +78,9 @@
   .sort { width: 100%; justify-content: space-between; }
   .sort-trigger { min-width: 12rem; }
 }
-/* celular: um presente por linha, sem estourar a largura */
+/* celular: nada passa da largura da tela (a grade de uma coluna fica no bloco de 600px, mais abaixo) */
 @media (max-width: 640px) {
   .list-page { overflow-x: clip; }
-  .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .notice-slot { min-height: 0; }
@@ -167,9 +166,9 @@
 
 @media (max-width: 600px) {
   .list-page { padding: 2.2rem 1rem 5rem; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
-  .card { padding: 0.6rem 0.6rem 1rem; }
-  .card-title { font-size: 1rem; margin: 0.9rem 0.1rem 0.8rem; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } /* celular: um presente por linha */
+  .card { padding: 0.8rem 0.8rem 1.1rem; }
+  .card-title { font-size: 1.1rem; margin: 1rem 0.1rem 0.9rem; }
   .card-cta { padding: 0.5rem 0.6rem; letter-spacing: 0.14em; font-size: 0.68rem; min-height: 44px; }
   .toolbar { justify-content: center; }
 }

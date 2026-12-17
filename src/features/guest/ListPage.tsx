@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
 import { siteConfig } from '../../config/site'
 import { useInviteContext } from '../access/InviteContext'
@@ -13,7 +14,8 @@ import { SortSelect } from './SortSelect'
 import { ThanksModal } from './ThanksModal'
 import './guest.css'
 
-const TAKEN = 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+const TAKEN ='Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
 type View = { kind: 'none' } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
 
 export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
@@ -40,6 +42,16 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
   }
 
   const sorted = useMemo(() => sortItems(items, mode), [items, mode])
+  // Busca por nome: sem diferenciar maiúsculas nem acentos; cada palavra digitada precisa aparecer no nome.
+  const [query, setQuery] = useState('')
+  const visible = useMemo(() => {
+    const words = fold(query).split(/\s+/).filter(Boolean)
+    if (!words.length) return sorted
+    return sorted.filter((i) => {
+      const t = fold(i.title)
+      return words.every((w) => t.includes(w))
+    })
+  }, [sorted, query])
 
   // O convite deixou de existir enquanto o convidado estava aqui: volta para a página de acesso.
   useEffect(() => {
@@ -108,13 +120,44 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
       {status === 'ready' && sorted.length > 0 && (
         <>
           <div className="toolbar">
+            <div className="search">
+              <FaMagnifyingGlass className="search-icon" aria-hidden="true" />
+              <input
+                type="search"
+                className="search-input"
+                placeholder="Buscar presente"
+                aria-label="Buscar presente pelo nome"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+                enterKeyHint="search"
+              />
+              {query && (
+                <button type="button" className="search-clear" aria-label="Limpar busca" onClick={() => setQuery('')}>
+                  <FaXmark aria-hidden="true" />
+                </button>
+              )}
+            </div>
             <SortSelect value={mode} onChange={changeMode} />
           </div>
-          <ul className="grid" ref={grid}>
-            {sorted.map((item, i) => (
-              <ItemCard key={item.id} item={item} index={i} reorder={reordering} onOpen={(it) => setView({ kind: 'detail', item: it })} />
-            ))}
-          </ul>
+          <p role="status" className="search-count">
+            {query.trim() ? (visible.length === 1 ? '1 presente encontrado' : `${visible.length} presentes encontrados`) : ''}
+          </p>
+          {visible.length === 0 ? (
+            <div className="empty">
+              <h2>Nenhum presente encontrado</h2>
+              <p>Tente outra palavra.</p>
+              <button type="button" className="btn btn-ghost" onClick={() => setQuery('')}>
+                Limpar busca
+              </button>
+            </div>
+          ) : (
+            <ul className="grid" ref={grid}>
+              {visible.map((item, i) => (
+                <ItemCard key={item.id} item={item} index={i} reorder={reordering} onOpen={(it) => setView({ kind: 'detail', item: it })} />
+              ))}
+            </ul>
+          )}
         </>
       )}
 

@@ -8,7 +8,22 @@
 .head-rule { display: block; width: 120px; height: 10px; margin: 1.2rem auto 1rem; color: var(--gold); }
 .list-head p.lede { max-width: 34rem; margin: 0 auto; color: var(--ink-soft); font-family: var(--font-display); font-style: italic; font-size: 1.1rem; line-height: 1.55; }
 
-.toolbar { display: flex; justify-content: flex-end; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(185, 163, 122, 0.4); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.4rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(185, 163, 122, 0.4); }
+/* ---------- busca ---------- */
+.search { position: relative; flex: 1 1 auto; max-width: 24rem; min-width: 0; }
+.search-input {
+  width: 100%; min-height: 44px; padding: 0 2.6rem 0 2.7rem; border-radius: 2px; border: 1px solid var(--stone); background: var(--paper);
+  font: 400 1rem var(--font-sans); color: var(--ink); -webkit-appearance: none; appearance: none;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(185, 163, 122, 0.35);
+  transition: border-color 0.3s ease, box-shadow 0.4s var(--ease-out);
+}
+.search-input::placeholder { color: var(--ink-soft); opacity: 0.65; }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-input:focus { outline: none; border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(185, 163, 122, 0.7), 0 10px 24px -14px rgba(43, 42, 40, 0.35); }
+.search-icon { position: absolute; left: 1.05rem; top: 50%; transform: translateY(-50%); font-size: 0.85rem; color: var(--gold-deep); pointer-events: none; }
+.search-clear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink-soft); cursor: pointer; }
+.search-clear:hover { color: var(--ink); }
+.search-count { margin: 0 0 1.2rem; min-height: 1.4em; font-size: 0.85rem; color: var(--ink-soft); letter-spacing: 0.04em; }
 /* ---------- seletor "ordenar por" ---------- */
 .sort { position: relative; z-index: 5; display: inline-flex; align-items: center; gap: 0.8rem; font: 400 0.74rem var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
 .sort-label { cursor: pointer; }
@@ -58,9 +73,15 @@
 .sort-option[aria-selected='true'] .sort-check { opacity: 1; transform: none; }
 
 @media (max-width: 480px) {
-  .toolbar { justify-content: stretch; }
+  .toolbar { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+  .search { max-width: none; }
   .sort { width: 100%; justify-content: space-between; }
   .sort-trigger { min-width: 12rem; }
+}
+/* celular: um presente por linha, sem estourar a largura */
+@media (max-width: 640px) {
+  .list-page { overflow-x: clip; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .notice-slot { min-height: 0; }

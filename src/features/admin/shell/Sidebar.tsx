@@ -1,7 +1,7 @@
 import { FaAnglesLeft, FaAnglesRight, FaArrowRightFromBracket, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link, NavLink } from 'react-router-dom'
 import { initials } from './MobileDock'
-import { ThemeSwitch } from '../theme/ThemeSwitch'
+import { ThemeLabel, ThemeSwitch } from '../theme/ThemeSwitch'
 import { NAV } from './nav'
 
 type Props = { collapsed: boolean; onToggle: () => void; email: string; onSignOut: () => void }
@@ -50,7 +50,7 @@ export function Sidebar({ collapsed, onToggle, email, onSignOut }: Props) {
           <span>Sair</span>
         </button>
         <div className="side-theme">
-          <span>Tema escuro</span>
+          <ThemeLabel />
           <ThemeSwitch compact={collapsed} />
         </div>
         <div className="side-account" title={email}>

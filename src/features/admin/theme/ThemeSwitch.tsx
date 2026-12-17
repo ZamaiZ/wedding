@@ -1,8 +1,29 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useRef } from 'react'
 import { FaMoon, FaSun } from 'react-icons/fa6'
 import { anchorOf, transitionTheme, type Anchor } from './transitionTheme'
 import { useAdminTheme } from './useAdminTheme'
+
+/** Nome do tema atual ("Tema claro" / "Tema escuro"); o texto troca com um deslize curto. */
+export function ThemeLabel() {
+  const dark = useAdminTheme() === 'dark'
+  const reduced = useReducedMotion() ?? false
+  return (
+    <span className="theme-label">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={dark ? 'dark' : 'light'}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
+          transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {dark ? 'Tema escuro' : 'Tema claro'}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  )
+}
 
 /** Interruptor sol/lua do painel. O tema novo nasce como um círculo a partir de onde o dedo ou o cursor tocou. */
 export function ThemeSwitch({ compact = false }: { compact?: boolean }) {

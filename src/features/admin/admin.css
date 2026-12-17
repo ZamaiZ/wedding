@@ -194,7 +194,7 @@
 .icon-btn.is-whats { color: #1f8f4e; }
 .row-actions { display: inline-flex; gap: 0.4rem; }
 
-.admin-app input[type='text'], .admin-app input[type='email'], .admin-app input[type='search'], .admin-app textarea, .admin-app select {
+.admin-app input[type='text'], .admin-app input[type='password'], .admin-app input[type='email'], .admin-app input[type='search'], .admin-app textarea, .admin-app select {
   width: 100%; min-height: 44px; padding: 0.55rem 0.85rem; border: 1px solid #ddd6c8; border-radius: 12px; background: #fff; font: 400 1rem 'Figtree Variable', system-ui, sans-serif; color: var(--a-ink); letter-spacing: 0; text-transform: none; }
 .admin-app textarea { resize: vertical; min-height: 88px; }
 .admin-app input:focus, .admin-app textarea:focus, .admin-app select:focus { border-color: var(--a-gold); box-shadow: 0 0 0 3px var(--a-gold-soft); outline: none; }

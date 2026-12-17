@@ -609,5 +609,4 @@ html[data-admin-theme='dark'] .wa-link { color: #53bdeb; }
 
 .btn-wa svg { color: #1f8f4e; }
 html[data-admin-theme='dark'] .btn-wa svg { color: #5fd08a; }
-.icon-btn.is-whats.is-soft { color: var(--a-ink-soft); }
-.icon-btn.is-whats.is-soft:hover { color: #fff; }
+.wa-action { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }

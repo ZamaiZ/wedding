@@ -6,6 +6,7 @@ import { formatPhoneBR, inviteWhatsapp, maskPhone } from '../../lib/phone'
 import { supabase } from '../../lib/supabase'
 import { whatsappUrl } from '../../lib/whatsapp'
 import { InviteMessageModal } from './InviteMessageModal'
+import { WhatsappAction } from './WhatsappAction'
 import { useInviteMessage } from './useInviteMessage'
 import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
@@ -118,11 +119,6 @@ export function InvitesPage() {
 
   const waLink = (i: Invite) => whatsappUrl(template, i.phone!, i.label, linkOf(i.code))
   const shownWithPhone = useMemo(() => shown.filter((i) => i.phone), [shown])
-
-  async function copyWa(i: Invite) {
-    if (await copy(waLink(i))) flash(`wa-${i.id}`)
-    else setError('Não foi possível copiar. Tente de novo.')
-  }
 
   async function copyAllWa() {
     if (!shownWithPhone.length) return
@@ -246,23 +242,7 @@ export function InvitesPage() {
                       </td>
                       <td className="col-actions">
                         <div className="row-actions">
-                          {i.phone && (
-                            <a
-                              className="icon-btn is-whats"
-                              href={waLink(i)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Enviar o convite de ${i.label} pelo WhatsApp (abre em nova aba)`}
-                              title="Enviar pelo WhatsApp"
-                            >
-                              <FaWhatsapp aria-hidden="true" />
-                            </a>
-                          )}
-                          {i.phone && (
-                            <button type="button" className="icon-btn is-whats is-soft" aria-label={`Copiar link do WhatsApp de ${i.label}`} title="Copiar link do WhatsApp" onClick={() => void copyWa(i)}>
-                              {copied === `wa-${i.id}` ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
-                            </button>
-                          )}
+                          {i.phone && <WhatsappAction name={i.label} href={waLink(i)} onCopy={() => copy(waLink(i))} />}
                           <button type="button" className="icon-btn" aria-label={`Copiar link de ${i.label}`} title="Copiar link" onClick={() => void copyOne(i)}>
                             {copied === i.id ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
                           </button>

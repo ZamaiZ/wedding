@@ -20,7 +20,7 @@ Este guia leva o site do ambiente local para produção. Nada aqui foi executado
    pnpm exec supabase db push
    ```
 
-   O `db push` aplica as 5 migrações em `supabase/migrations` (tabelas, RLS, funções, broadcast em tempo real e bucket de imagens).
+   O `db push` aplica todas as migrações em `supabase/migrations` (tabelas, RLS, funções, broadcast em tempo real, bucket de imagens e a confirmação de presença).
 3. Em **Authentication → Sign In / Providers → Email**: deixe o provedor ligado e **desligue "Allow new users to sign up"**. Isso impede que qualquer pessoa crie conta.
 4. Em **Authentication → URL Configuration**: defina *Site URL* como o endereço final do site e adicione em *Redirect URLs* exatamente `https://SEU-DOMINIO/admin`. A lista é de endereços exatos; sem isso o link de login não funciona.
 5. Em **Authentication → SMTP Settings**, configure um servidor de e-mail próprio (Resend, Brevo, etc.). O remetente padrão do Supabase tem limite muito baixo de e-mails por hora e pode atrasar o link de login dos noivos.
@@ -85,10 +85,21 @@ O site avisa os convidados que os dados são apagados depois do casamento. Cumpr
 
 A migração `0010_invite_phone.sql` adiciona a coluna `phone` aos convites. Aplique-a junto com o deploy (a página de convites lê essa coluna). A mensagem do WhatsApp se edita no painel (Convites → Mensagem do WhatsApp, com `$nome` e `$link`) e fica salva no banco pela migração `0011_app_settings.sql`; o texto padrão está em `src/config/site.ts` (`inviteWhatsapp.message`).
 
-## 7. App instalável (PWA)
+## 7. Confirmação de presença (migrações 0014 a 0017)
+
+O site também recolhe a presença: cada convite é de uma **pessoa** (1 acompanhante) ou de uma **família** (até 5), e só quem confirma que vai vê a lista de presentes.
+
+- `0014_rsvp_schema.sql`: tipo e resposta do convite, tabela `invite_guests` (pessoas do convite), reserva ligada ao convite e à pessoa.
+- `0015_rsvp_functions.sql`: `invite_state`, `submit_rsvp` (só o servidor chama) e `admin_set_rsvp` (painel).
+- `0016_rsvp_gate.sql`: a lista só abre para quem confirmou. **`reserve_item` muda de assinatura** (recebe o código do convite e a pessoa que dá o presente), então aplique as migrações **junto com o deploy**: o site antigo chama a versão antiga e deixaria de reservar.
+- `0017_rsvp_backfill.sql`: liga reservas feitas antes ao convite com o mesmo telefone e marca esses convites como "vai". Reservas sem convite correspondente continuam valendo e aparecem como "sem convite" no painel.
+
+Antes do `db push`, confira no painel (ou no SQL Editor: `select guest_name, guest_phone from reservations where released_at is null`) quais reservas reais já existem, para saber o que a migração 0017 vai ligar. A ordem segura: `db push` e deploy no mesmo momento, depois abrir um link de convite de teste. Para testar localmente, `pnpm test` (precisa do Supabase local rodando) e, no `pnpm dev`, os convites de exemplo do `supabase/seed.sql`: `/c/pessoa0001`, `/c/familia001` e `/c/recusou001`.
+
+## 8. App instalável (PWA)
 
 Há dois apps instaláveis, sem notificações nem modo offline: o dos convidados (abre no link do convite de quem instalou; no Chrome, um aviso para instalar aparece antes do envelope) e o do painel (instale a partir de `/admin`). Os ícones vêm de `node tools/build-pwa-icons.mjs`.
 
-## 8. Reverter uma publicação
+## 9. Reverter uma publicação
 
 Na Vercel, abra **Deployments**, escolha a versão anterior e use "Promote to Production". Migrações de banco não são desfeitas automaticamente: crie uma nova migração para corrigir.

@@ -8,7 +8,12 @@
   "headers": [
     {
       "source": "/admin.webmanifest",
-      "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
     },
     {
       "source": "/(.*)",
@@ -48,6 +53,9 @@
     },
     "api/keepalive.ts": {
       "maxDuration": 10
+    },
+    "api/rsvp.ts": {
+      "maxDuration": 15
     }
   },
   "crons": [

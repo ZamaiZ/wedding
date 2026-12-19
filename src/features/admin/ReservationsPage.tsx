@@ -11,13 +11,19 @@ type Reservation = {
   id: string
   item_id: string
   guest_name: string
-  guest_phone: string
+  guest_phone: string | null
   guest_email: string | null
   created_at: string
   released_at: string | null
+  invites: { label: string } | { label: string }[] | null
+  invite_guests: { name: string } | { name: string }[] | null
   items: { title: string } | { title: string }[] | null
 }
 const titleOf = (r: Reservation) => (Array.isArray(r.items) ? r.items[0]?.title : r.items?.title) ?? 'Item removido'
+const one = <T,>(v: T | T[] | null): T | undefined => (Array.isArray(v) ? v[0] : (v ?? undefined))
+/** Quem deu o presente hoje: a pessoa do convite (se ela saiu, o nome guardado na reserva). */
+const giverOf = (r: Reservation) => one(r.invite_guests)?.name ?? r.guest_name
+const inviteOf = (r: Reservation) => one(r.invites)?.label ?? 'sem convite'
 const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 export function ReservationsPage() {
@@ -29,7 +35,7 @@ export function ReservationsPage() {
   const load = useCallback(async () => {
     const { data, error: err } = await supabase
       .from('reservations')
-      .select('id,item_id,guest_name,guest_phone,guest_email,created_at,released_at,items(title)')
+      .select('id,item_id,guest_name,guest_phone,guest_email,created_at,released_at,items(title),invites(label),invite_guests(name)')
       .order('created_at', { ascending: false })
     if (err) return setError('Não foi possível carregar as reservas.')
     setRows((data ?? []) as unknown as Reservation[])
@@ -55,7 +61,7 @@ export function ReservationsPage() {
   function exportCsv() {
     downloadCsv(
       'reservas.csv',
-      toCsv((rows ?? []).map((r) => ({ Item: titleOf(r), Nome: r.guest_name, Telefone: r.guest_phone, Email: r.guest_email ?? '', Data: when(r.created_at), Situacao: r.released_at ? 'Liberado' : 'Ativa' }))),
+      toCsv((rows ?? []).map((r) => ({ Item: titleOf(r), Convite: inviteOf(r), 'Dado por': giverOf(r), Nome: r.guest_name, Telefone: r.guest_phone ?? '', Email: r.guest_email ?? '', Data: when(r.created_at), Situacao: r.released_at ? 'Liberado' : 'Ativa' }))),
     )
   }
 
@@ -103,7 +109,8 @@ export function ReservationsPage() {
                 <thead>
                   <tr>
                     <th>Item</th>
-                    <th>Convidado</th>
+                    <th>Dado por</th>
+                    <th>Convite</th>
                     <th>Contato</th>
                     <th>Quando</th>
                     <th className="col-actions">
@@ -117,13 +124,20 @@ export function ReservationsPage() {
                       <td className="col-title">
                         <b>{titleOf(r)}</b>
                       </td>
-                      <td data-label="Convidado">{r.guest_name}</td>
+                      <td data-label="Dado por">{giverOf(r)}</td>
+                      <td data-label="Convite">{r.invites ? inviteOf(r) : <span className="muted">sem convite</span>}</td>
                       <td data-label="Contato">
                         <span className="contact">
-                          <span>{formatPhoneBR(r.guest_phone)}</span>
-                          <a className="icon-btn is-whats" href={`https://wa.me/${r.guest_phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${r.guest_name}`}>
-                            <FaWhatsapp aria-hidden="true" />
-                          </a>
+                          {r.guest_phone ? (
+                            <>
+                              <span>{formatPhoneBR(r.guest_phone)}</span>
+                              <a className="icon-btn is-whats" href={`https://wa.me/${r.guest_phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${giverOf(r)}`}>
+                                <FaWhatsapp aria-hidden="true" />
+                              </a>
+                            </>
+                          ) : (
+                            <span>—</span>
+                          )}
                         </span>
                         {r.guest_email && <small className="muted">{r.guest_email}</small>}
                       </td>
@@ -151,7 +165,7 @@ export function ReservationsPage() {
                     <thead>
                       <tr>
                         <th>Item</th>
-                        <th>Convidado</th>
+                        <th>Dado por</th>
                         <th>Reservado</th>
                         <th>Liberado</th>
                       </tr>
@@ -162,8 +176,8 @@ export function ReservationsPage() {
                           <td className="col-title">
                             <b>{titleOf(r)}</b>
                           </td>
-                          <td data-label="Convidado">
-                            {r.guest_name}
+                          <td data-label="Dado por">
+                            {giverOf(r)}
                             {r.guest_email && <small className="muted">{r.guest_email}</small>}
                           </td>
                           <td data-label="Reservado">{when(r.created_at)}</td>
@@ -183,7 +197,7 @@ export function ReservationsPage() {
         <Modal onClose={() => setReleasing(null)} labelledBy="release-title" className="admin-app admin-modal">
           <h2 id="release-title">Liberar este item?</h2>
           <p>
-            “{titleOf(releasing)}” volta para a lista e a reserva de {releasing.guest_name} fica no histórico.
+            “{titleOf(releasing)}” volta para a lista e a reserva de {giverOf(releasing)} fica no histórico.
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setReleasing(null)}>

@@ -1,28 +1,20 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { FaCircleCheck } from 'react-icons/fa6'
+import { useRef, useState, type FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
 import { reserveItem } from '../../lib/api'
 import { useInviteContext } from '../access/InviteContext'
-import { maskPhone } from '../../lib/phone'
-import { reservationSchema } from '../../lib/schemas'
+import { siteConfig } from '../../config/site'
+import { defaultGiver, giverOptions } from '../../lib/rsvp'
 import type { PublicItem } from '../../types'
 
-type Field = 'name' | 'email' | 'phone' | 'consent'
-const FIELD_ERRORS: Record<Field, string> = {
-  name: 'Informe seu nome completo.',
-  email: 'E-mail inválido. Confira ou deixe em branco.',
-  phone: 'Telefone inválido. Use DDD, por exemplo (11) 99999-8888.',
-  consent: 'É preciso aceitar o aviso de privacidade.',
-}
 const FAILURE: Record<string, string> = {
   conflict: 'Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?',
   rate_limited: 'Muitas tentativas. Aguarde um pouco e tente novamente.',
   invalid: 'Confira os dados e tente novamente.',
   forbidden: 'Este convite não está mais valendo. Abra o link do seu convite de novo.',
+  not_going: 'Para escolher presentes, confirme sua presença primeiro.',
   error: 'Algo deu errado do nosso lado. Tente novamente em instantes.',
 }
 
-/** `phone` é o WhatsApp do convite (já com máscara), se houver. */
 /** crypto.randomUUID só existe em contexto seguro (https/localhost); sem ele, a chave vem de números aleatórios no mesmo formato. */
 function newKey(): string {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
@@ -32,68 +24,37 @@ function newKey(): string {
   })
 }
 
-type Props = { item: PublicItem; phone?: string; onSubmitting?: (pending: boolean) => void; onDone: () => void; onConflict: () => void; onCancel: () => void }
+type Props = { item: PublicItem; onSubmitting?: (pending: boolean) => void; /** `giverName`: em nome de quem ficou o presente (só interessa quando há mais de uma pessoa no convite). */ onDone: (giverName: string | null) => void; onConflict: () => void; onCancel: () => void }
 
-export function ReserveForm({ item, phone = '', onSubmitting, onDone, onConflict, onCancel }: Props) {
-  const { code, label } = useInviteContext()
-  // Nome (texto do convite) e telefone (WhatsApp do convite) já vêm preenchidos; só o e-mail, opcional, fica para o convidado.
-  const [values, setValues] = useState({ name: label, email: '', phone })
-  const phoneTouched = useRef(false)
-  useEffect(() => {
-    // o telefone pode chegar depois do formulário abrir: preenche, a menos que a pessoa já tenha mexido nele
-    if (phone && !phoneTouched.current) setValues((v) => ({ ...v, phone }))
-  }, [phone])
-  const prefilled = !!label.trim() || !!phone
-  const [consent, setConsent] = useState(false)
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
+export function ReserveForm({ item, onSubmitting, onDone, onConflict, onCancel }: Props) {
+  const { code, state, refresh } = useInviteContext()
   const [failure, setFailure] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const inFlight = useRef(false)
   // uma chave por formulário aberto: reenviar a mesma tentativa (resposta perdida, duplo toque) nunca duplica nem acusa conflito falso
   const [attemptKey] = useState(newKey)
+  const options = giverOptions(state.guests)
+  const [picked, setPicked] = useState<string | null>(null)
+  const guestId = picked && options.some((o) => o.id === picked) ? picked : defaultGiver(state.guests)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (inFlight.current) return
+    if (inFlight.current || !guestId) return
     setFailure(null)
-    const parsed = reservationSchema.safeParse({
-      itemId: item.id,
-      name: values.name,
-      email: values.email,
-      phone: values.phone,
-      code,
-      consent,
-      website: '',
-    })
-    if (!parsed.success) {
-      const next: Partial<Record<Field, string>> = {}
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as Field
-        if (key in FIELD_ERRORS) next[key] = FIELD_ERRORS[key]
-      }
-      setErrors(next)
-      return
-    }
-    setErrors({})
     inFlight.current = true
     setPending(true)
     onSubmitting?.(true)
-    const result = await reserveItem({
-      itemId: item.id,
-      name: parsed.data.name,
-      email: parsed.data.email ?? '',
-      phone: values.phone,
-      code,
-      consent: true,
-      website: '',
-      idempotencyKey: attemptKey,
-    })
+    const result = await reserveItem({ itemId: item.id, code, guestId, website: '', idempotencyKey: attemptKey })
     inFlight.current = false
     setPending(false)
     onSubmitting?.(false)
-    if (result.ok) return onDone()
+    if (result.ok) {
+      void refresh()
+      return onDone(options.length > 1 ? (options.find((o) => o.id === guestId)?.name ?? null) : null)
+    }
     setFailure(FAILURE[result.reason] ?? FAILURE.error)
     if (result.reason === 'conflict') onConflict()
+    if (result.reason === 'not_going' || result.reason === 'forbidden') void refresh()
   }
 
   return (
@@ -102,34 +63,20 @@ export function ReserveForm({ item, phone = '', onSubmitting, onDone, onConflict
       <p className="reserve-intro">
         Você vai presentear os noivos com <strong>{item.title}</strong>.
       </p>
-      {prefilled && (
-        <p className="reserve-note">
-          <FaCircleCheck aria-hidden="true" />
-          <span>Já preenchemos seus dados. Confira e, se quiser, deixe seu e-mail.</span>
-        </p>
-      )}
       <form onSubmit={submit} noValidate className="reserve-form">
-        <label>
-          <span>Nome completo</span>
-          <input type="text" autoComplete="name" value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} aria-invalid={!!errors.name} />
-          {errors.name && <small className="field-error">{errors.name}</small>}
-        </label>
-        <label>
-          <span>Telefone (com DDD)</span>
-          <input type="tel" autoComplete="tel-national" inputMode="tel" value={values.phone} onChange={(e) => {
-              phoneTouched.current = true
-              setValues({ ...values, phone: maskPhone(e.target.value) })
-            }} aria-invalid={!!errors.phone} />
-          {errors.phone && <small className="field-error">{errors.phone}</small>}
-        </label>
-        <label>
-          <span>
-            E-mail <em className="opt">opcional</em>
-          </span>
-          <input type="email" autoComplete="email" inputMode="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} aria-invalid={!!errors.email} data-autofocus={prefilled || undefined} />
-          {errors.email && <small className="field-error">{errors.email}</small>}
-        </label>
-
+        {options.length > 1 && (
+          <fieldset className="giver">
+            <legend>{siteConfig.rsvp.giverTitle}</legend>
+            <div className="giver-chips" role="radiogroup" aria-label={siteConfig.rsvp.giverTitle}>
+              {options.map((o) => (
+                <label key={o.id} className="giver-chip">
+                  <input type="radio" name="giver" value={o.id} checked={o.id === guestId} onChange={() => setPicked(o.id)} />
+                  <span>{o.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {/* Isca para robôs: invisível e fora da ordem de tabulação. */}
         <div className="hp" aria-hidden="true">
           <label>
@@ -137,14 +84,6 @@ export function ReserveForm({ item, phone = '', onSubmitting, onDone, onConflict
             <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
           </label>
         </div>
-
-        <label className="consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={!!errors.consent} />
-          <span>
-            Li e aceito o <a href="/privacidade" target="_blank" rel="noopener">aviso de privacidade</a>.
-          </span>
-        </label>
-        {errors.consent && <small className="field-error">{errors.consent}</small>}
 
         {failure && (
           <p role="alert" className="form-alert">
@@ -156,7 +95,7 @@ export function ReserveForm({ item, phone = '', onSubmitting, onDone, onConflict
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
             Voltar
           </button>
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button type="submit" className="btn btn-primary" disabled={pending || !guestId} data-autofocus>
             {pending ? 'Enviando…' : 'Confirmar presente'}
           </button>
         </div>

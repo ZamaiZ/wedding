@@ -1,17 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaMessage, FaPen, FaTrash, FaWhatsapp } from 'react-icons/fa6'
+import { FaCheck, FaCopy, FaEnvelope, FaLink, FaMagnifyingGlass, FaMessage, FaPen, FaTrash, FaUsers, FaWhatsapp } from 'react-icons/fa6'
 import { Modal } from '../../components/Modal'
 import { caretAfterFormat, formatInviteText, MAX_LABEL, MAX_LINES, parseInviteText } from '../../lib/inviteLines'
 import { formatPhoneBR, inviteWhatsapp, maskPhone } from '../../lib/phone'
+import { headcount, MAX_EXTRA, rsvpBadge } from '../../lib/rsvp'
 import { supabase } from '../../lib/supabase'
 import { whatsappUrl } from '../../lib/whatsapp'
+import type { InviteKind } from '../../types'
+import { InviteGuestsModal, sortedGuests, type AdminInvite } from './InviteGuestsModal'
 import { InviteMessageModal } from './InviteMessageModal'
 import { WhatsappAction } from './WhatsappAction'
 import { useInviteMessage } from './useInviteMessage'
 import { EmptyState, PageHeader, Skeleton } from './ui'
 import './admin.css'
 
-type Invite = { id: string; code: string; label: string; phone: string | null }
+type Invite = AdminInvite
+type Filter = 'all' | 'pending' | 'going' | 'declined' | 'changed'
+const FILTERS: [Filter, string][] = [['all', 'Todos'], ['pending', 'Pendentes'], ['going', 'Vão'], ['declined', 'Não vão'], ['changed', 'Mudaram de ideia']]
+const KINDS: [InviteKind, string][] = [['person', 'Pessoa'], ['family', 'Família']]
+const toneClass = { ok: 'badge-ok', no: 'badge-bad', wait: 'badge-warn' } as const
+const SELECT = 'id,code,label,phone,kind,rsvp,rsvp_changes,rsvp_changed_at,invite_guests(id,name,phone,is_rep,position),reservations(id,guest_id,guest_name,released_at,items(title))'
+const day = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })
 
 /** Minúsculas e sem acento, para a busca achar "Familia" em "Família". */
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -40,6 +49,10 @@ export function InvitesPage() {
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState<string | null>(null)
   const [editing, setEditing] = useState<Invite | null>(null)
+  const [editKind, setEditKind] = useState<InviteKind>('person')
+  const [newKind, setNewKind] = useState<InviteKind>('person')
+  const [filter, setFilter] = useState<Filter>('all')
+  const [openGuests, setOpenGuests] = useState<string | null>(null)
   const [editText, setEditText] = useState('')
   const [editPhone, setEditPhone] = useState('')
   const [deleting, setDeleting] = useState<Invite | null>(null)
@@ -62,20 +75,41 @@ export function InvitesPage() {
   }, [raw])
 
   const load = useCallback(async () => {
-    const { data, error: err } = await supabase.from('invites').select('id,code,label,phone')
+    const { data, error: err } = await supabase.from('invites').select(SELECT)
     if (err) return setError('Não foi possível carregar os convites.')
-    setInvites(((data ?? []) as Invite[]).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')))
+    setInvites(((data ?? []) as unknown as Invite[]).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')))
   }, [])
 
+  // A tela acompanha as respostas ao vivo: qualquer mudança em convites, pessoas ou reservas recarrega a lista.
   useEffect(() => {
     void load()
-    return () => window.clearTimeout(copyTimer.current)
+    let timer: number | undefined
+    const reload = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => void load(), 250)
+    }
+    const ch = supabase
+      .channel('admin-invites')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invites' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invite_guests' }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations' }, reload)
+      .subscribe()
+    return () => {
+      window.clearTimeout(copyTimer.current)
+      window.clearTimeout(timer)
+      void supabase.removeChannel(ch)
+    }
   }, [load])
 
   const shown = useMemo(() => {
     const q = plain(query.trim())
-    return (invites ?? []).filter((i) => !q || plain(i.label).includes(q))
-  }, [invites, query])
+    return (invites ?? []).filter((i) => (!q || plain(i.label).includes(q)) && (filter === 'all' || (filter === 'changed' ? i.rsvp_changes > 0 : i.rsvp === filter)))
+  }, [invites, query, filter])
+  const counts = useMemo(() => {
+    const list = invites ?? []
+    return { all: list.length, pending: list.filter((i) => i.rsvp === 'pending').length, going: list.filter((i) => i.rsvp === 'going').length, declined: list.filter((i) => i.rsvp === 'declined').length, changed: list.filter((i) => i.rsvp_changes > 0).length }
+  }, [invites])
+  const guestsOpen = invites?.find((i) => i.id === openGuests) ?? null
 
   function flash(key: string) {
     setCopied(key)
@@ -87,7 +121,7 @@ export function InvitesPage() {
     if (parsed.entries.length === 0 || parsed.bad.length > 0 || saving) return
     setSaving(true)
     setError(null)
-    const { error: err } = await supabase.from('invites').insert(parsed.entries.map((e) => ({ label: e.name, phone: e.phone })))
+    const { error: err } = await supabase.from('invites').insert(parsed.entries.map((e) => ({ label: e.name, phone: e.phone, kind: newKind })))
     setSaving(false)
     if (err) return setError(`Não foi possível gerar os links. [${err.code ?? 'erro'}${err.message ? ` · ${err.message}` : ''}]`)
     setRaw('')
@@ -98,7 +132,10 @@ export function InvitesPage() {
     const label = clean(editText).slice(0, MAX_LABEL)
     const phone = inviteWhatsapp(editPhone)
     if (!editing || !label || (editPhone && !phone)) return
-    const { error: err } = await supabase.from('invites').update({ label, phone }).eq('id', editing.id)
+    if (editing.kind === 'family' && editKind === 'person' && sortedGuests(editing).filter((g) => !g.is_rep).length > MAX_EXTRA.person) {
+      return setError(`“${editing.label}” tem mais de ${MAX_EXTRA.person} acompanhante. Remova pessoas antes de mudar para Pessoa.`)
+    }
+    const { error: err } = await supabase.from('invites').update({ label, phone, kind: editKind }).eq('id', editing.id)
     if (err) return setError('Não foi possível salvar.')
     setEditing(null)
     await load()
@@ -172,6 +209,14 @@ export function InvitesPage() {
             aria-describedby="invites-hint"
           />
         </label>
+        <div className="seg" role="group" aria-label="Tipo dos novos convites">
+          {KINDS.map(([k, label]) => (
+            <button key={k} type="button" className="chip" aria-pressed={newKind === k} onClick={() => setNewKind(k)}>
+              {label}
+            </button>
+          ))}
+          <span className="field-hint">{newKind === 'person' ? 'Pessoa: a pessoa e mais 1 acompanhante.' : 'Família: o representante e até 5 acompanhantes.'}</span>
+        </div>
         <p id="invites-hint" className="field-hint">
           Um convite por linha: aperte Enter para separar. Para incluir o WhatsApp, escreva <b>Nome - 11999999999</b>: a máscara aparece ao digitar. Aparece no envelope como “Para: …” (até {MAX_LABEL} caracteres).
         </p>
@@ -208,6 +253,13 @@ export function InvitesPage() {
               <FaMagnifyingGlass aria-hidden="true" />
               <input type="search" placeholder="Buscar convite" aria-label="Buscar convite" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
+            <div className="chips" role="group" aria-label="Filtrar por resposta">
+              {FILTERS.map(([f, label]) => (
+                <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                  {label} · {counts[f]}
+                </button>
+              ))}
+            </div>
           </div>
           {shown.length === 0 ? (
             <div className="panel">
@@ -220,7 +272,10 @@ export function InvitesPage() {
               <table className="data">
                 <thead>
                   <tr>
-                    <th>Texto no envelope</th>
+                    <th>Convite</th>
+                    <th>Presença</th>
+                    <th>Pessoas</th>
+                    <th>Presentes</th>
                     <th>Link</th>
                     <th>WhatsApp</th>
                     <th className="col-actions">
@@ -233,7 +288,18 @@ export function InvitesPage() {
                     <tr key={i.id}>
                       <td className="col-title">
                         <b>{i.label}</b>
+                        <small className="inv-kind">{i.kind === 'family' ? 'Família' : 'Pessoa'}</small>
                       </td>
+                      <td data-label="Presença">
+                        <span className={`badge ${toneClass[rsvpBadge({ rsvp: i.rsvp, changes: i.rsvp_changes }).tone]}`}>{rsvpBadge({ rsvp: i.rsvp, changes: i.rsvp_changes }).label}</span>
+                        {i.rsvp_changes > 0 && (
+                          <small className="inv-changed-note" title={`Mudou de ideia ${i.rsvp_changes} ${i.rsvp_changes === 1 ? 'vez' : 'vezes'}`}>
+                            Mudou de ideia{i.rsvp_changed_at ? ` · ${day(i.rsvp_changed_at)}` : ''}
+                          </small>
+                        )}
+                      </td>
+                      <td data-label="Pessoas">{i.rsvp === 'going' ? headcount({ rsvp: i.rsvp, guests: i.invite_guests }) : <span className="inv-none">—</span>}</td>
+                      <td data-label="Presentes">{i.reservations.filter((r) => !r.released_at).length || <span className="inv-none">—</span>}</td>
                       <td data-label="Link">
                         <code className="invite-code">/c/{i.code}</code>
                       </td>
@@ -242,6 +308,9 @@ export function InvitesPage() {
                       </td>
                       <td className="col-actions">
                         <div className="row-actions">
+                          <button type="button" className="icon-btn" aria-label={`Pessoas e presentes de ${i.label}`} title="Pessoas e presentes" onClick={() => setOpenGuests(i.id)}>
+                            <FaUsers aria-hidden="true" />
+                          </button>
                           {i.phone && <WhatsappAction name={i.label} href={waLink(i)} onCopy={() => copy(waLink(i))} />}
                           <button type="button" className="icon-btn" aria-label={`Copiar link de ${i.label}`} title="Copiar link" onClick={() => void copyOne(i)}>
                             {copied === i.id ? <FaCheck aria-hidden="true" /> : <FaCopy aria-hidden="true" />}
@@ -253,6 +322,7 @@ export function InvitesPage() {
                             onClick={() => {
                               setEditText(i.label)
                               setEditPhone(i.phone ? maskPhone(i.phone.slice(2)) : '')
+                              setEditKind(i.kind)
                               setEditing(i)
                             }}
                           >
@@ -272,6 +342,7 @@ export function InvitesPage() {
         </>
       )}
 
+      {guestsOpen && <InviteGuestsModal invite={guestsOpen} onClose={() => setOpenGuests(null)} onChanged={() => void load()} />}
       {msgOpen && <InviteMessageModal template={template} onSave={saveTemplate} onClose={() => setMsgOpen(false)} />}
 
       {editing && (
@@ -289,6 +360,13 @@ export function InvitesPage() {
                 <input type="text" inputMode="numeric" autoComplete="off" placeholder="(11) 99999-9999" value={editPhone} aria-invalid={editBad} onChange={(e) => setEditPhone(maskPhone(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && void saveEdit()} />
               </span>
             </label>
+            <div className="seg" role="group" aria-label="Tipo do convite">
+              {KINDS.map(([k, label]) => (
+                <button key={k} type="button" className="chip" aria-pressed={editKind === k} onClick={() => setEditKind(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
             {editBad && (
               <small className="field-error" role="alert">
                 Número incompleto. Use DDD + 9 dígitos.
@@ -310,7 +388,7 @@ export function InvitesPage() {
       {deleting && (
         <Modal onClose={() => setDeleting(null)} labelledBy="inv-del-title" className="admin-app admin-modal">
           <h2 id="inv-del-title">Excluir convite?</h2>
-          <p>O link de “{deleting.label}” deixa de mostrar esse texto: quem abrir verá o convite genérico. Isso não pode ser desfeito.</p>
+          <p>O link de “{deleting.label}” deixa de funcionar e a resposta e as pessoas deste convite são apagadas. As reservas dele continuam na lista de reservas. Isso não pode ser desfeito.</p>
           <div className="modal-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setDeleting(null)}>
               Cancelar

@@ -1,32 +1,61 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-/** Só no `pnpm dev`: serve /api/manifest como a Vercel serve (o Vite não roda a pasta api/), para o app dos convidados ser instalável também em localhost. */
-function devManifestApi(): Plugin {
+/** Funções de api/ que o `pnpm dev` serve como a Vercel serve (o Vite não roda a pasta api/). */
+const DEV_ROUTES = ['manifest', 'rsvp', 'reserve']
+
+/**
+ * Só no `pnpm dev`: serve /api/manifest, /api/rsvp e /api/reserve para o app dos convidados funcionar de ponta a ponta em localhost.
+ * As funções leem SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY do `.env.local` (valores locais de `supabase status -o env`).
+ */
+function devApi(): Plugin {
   return {
-    name: 'dev-manifest-api',
+    name: 'dev-api',
+    apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/api/manifest', async (req, res) => {
-        const { default: handler } = await server.ssrLoadModule('/api/manifest.ts')
-        const query = Object.fromEntries(new URL(req.url ?? '', 'http://localhost').searchParams)
-        const out = {
-          setHeader: (k: string, v: string) => res.setHeader(k, v),
-          status(code: number) {
-            res.statusCode = code
-            return out
-          },
-          json(body: unknown) {
-            res.setHeader('Content-Type', 'application/json')
-            res.end(JSON.stringify(body))
-          },
-          send: (body: string) => res.end(body),
-        }
-        handler({ query }, out)
-      })
+      const env = loadEnv(server.config.mode, process.cwd(), '')
+      for (const key of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY']) {
+        if (!process.env[key] && env[key]) process.env[key] = env[key]
+      }
+      for (const route of DEV_ROUTES) {
+        server.middlewares.use(`/api/${route}`, async (req, res) => {
+          const chunks: Buffer[] = []
+          for await (const chunk of req) chunks.push(chunk as Buffer)
+          const raw = Buffer.concat(chunks).toString('utf8')
+          let body: unknown = raw
+          if ((req.headers['content-type'] ?? '').includes('application/json')) {
+            try {
+              body = raw ? JSON.parse(raw) : undefined
+            } catch {
+              body = undefined
+            }
+          }
+          const query = Object.fromEntries(new URL(req.url ?? '', 'http://localhost').searchParams)
+          const out = {
+            setHeader: (k: string, v: string) => res.setHeader(k, v),
+            status(code: number) {
+              res.statusCode = code
+              return out
+            },
+            json(payload: unknown) {
+              res.setHeader('Content-Type', 'application/json')
+              res.end(JSON.stringify(payload))
+            },
+            send: (payload: string) => res.end(payload),
+          }
+          try {
+            const { default: handler } = await server.ssrLoadModule(`/api/${route}.ts`)
+            await handler({ method: req.method, query, body, headers: req.headers, socket: req.socket }, out)
+          } catch (e) {
+            server.config.logger.error(`/api/${route}: ${e instanceof Error ? e.message : String(e)}`)
+            out.status(500).json({ ok: false, reason: 'error' })
+          }
+        })
+      }
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), devManifestApi()],
+  plugins: [react(), devApi()],
 })

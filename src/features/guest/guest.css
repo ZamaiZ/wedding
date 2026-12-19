@@ -225,3 +225,29 @@
 .toast::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--gold); transform-origin: left; animation: toast-life var(--toast-ms, 9s) linear forwards; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes toast-life { to { transform: scaleX(0); } }
+
+/* ---------- quem está dando o presente ---------- */
+.giver { margin: 0; padding: 0; border: 0; min-width: 0; }
+.giver legend { padding: 0; margin-bottom: 0.55rem; font: 400 0.74rem var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+.giver-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.giver-chip { position: relative; display: block !important; cursor: pointer; }
+.giver-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.giver-chip span {
+  display: inline-flex !important; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1px solid var(--stone); border-radius: 999px; background: rgba(255, 255, 255, 0.6);
+  font: 400 0.98rem var(--font-sans) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ink) !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-out);
+}
+.giver-chip:hover span { border-color: var(--gold); }
+.giver-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--ivory) !important; }
+.giver-chip input:focus-visible + span { outline: 2px solid var(--sage-deep); outline-offset: 3px; }
+.thanks-giver { font-family: var(--font-display); font-style: italic; color: var(--gold-deep); }
+
+/* ---------- chip "Presença confirmada" no cabeçalho ---------- */
+.presence-chip {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; margin-top: 1.3rem; padding: 0 1.2rem; border: 1px solid rgba(138, 154, 126, 0.7); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55); color: var(--sage-deep); font: 400 0.8rem var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.35s var(--ease-out);
+}
+.presence-chip svg { font-size: 0.72rem; }
+.presence-chip:hover { background: #fff; border-color: var(--sage-deep); transform: translateY(-1px); }
+.presence-chip:focus-visible { outline: 2px solid var(--sage-deep); outline-offset: 3px; }

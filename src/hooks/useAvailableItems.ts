@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { PublicItem } from '../types'
 
-type Status = 'loading' | 'ready' | 'error' | 'denied'
+/** 'locked': o convite existe, mas a resposta dele deixou de ser "vou" (mudou em outro lugar): quem usa deve atualizar o convite. */
+type Status = 'loading' | 'ready' | 'error' | 'denied' | 'locked'
 
 /**
  * Itens disponíveis + atualização em tempo real (canal Broadcast "items": só {item_id, status}).
@@ -17,6 +18,10 @@ export function useAvailableItems(code: string): { items: PublicItem[]; status: 
     const { data, error } = await supabase.rpc('available_items', { p_code: code })
     if (error && error.code === '42501') {
       setStatus('denied')
+      return
+    }
+    if (error && error.code === 'P0403') {
+      setStatus('locked')
       return
     }
     if (error || !data) {

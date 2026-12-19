@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FaBoxOpen, FaChartPie, FaGift, FaPlus, FaRegCircleCheck, FaUpRightFromSquare } from 'react-icons/fa6'
+import { FaBoxOpen, FaChartPie, FaCircleXmark, FaGift, FaHourglassHalf, FaPlus, FaRegCircleCheck, FaUserCheck, FaUsers, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link } from 'react-router-dom'
 import { siteConfig } from '../../config/site'
+import { headcount } from '../../lib/rsvp'
 import { supabase } from '../../lib/supabase'
 import { EmptyState, PageHeader, Skeleton, StatCard } from './ui'
 import './admin.css'
 
 type Recent = { id: string; guest_name: string; created_at: string; items: { title: string } | { title: string }[] | null }
 type Counts = { total: number; available: number; reserved: number }
+type Answers = { going: number; people: number; declined: number; pending: number }
 
 const titleOf = (r: Recent) => (Array.isArray(r.items) ? r.items[0]?.title : r.items?.title) ?? 'Item removido'
 const ago = (iso: string) => {
@@ -24,19 +26,28 @@ const ago = (iso: string) => {
 export function DashboardPage() {
   const [counts, setCounts] = useState<Counts | null>(null)
   const [recent, setRecent] = useState<Recent[]>([])
+  const [answers, setAnswers] = useState<Answers | null>(null)
   const [error, setError] = useState<string | null>(null)
   const { a, b } = siteConfig.couple
 
   const load = useCallback(async () => {
-    const [items, res] = await Promise.all([
+    const [items, inv, res] = await Promise.all([
       supabase.from('items').select('status'),
+      supabase.from('invites').select('rsvp,invite_guests(id)'),
       supabase.from('reservations').select('id,guest_name,created_at,items(title)').is('released_at', null).order('created_at', { ascending: false }).limit(5),
     ])
-    if (items.error || res.error) return setError('Não foi possível carregar o resumo.')
+    if (items.error || inv.error || res.error) return setError('Não foi possível carregar o resumo.')
     const list = (items.data ?? []) as { status: 'available' | 'reserved' }[]
     const reserved = list.filter((i) => i.status === 'reserved').length
     setCounts({ total: list.length, reserved, available: list.length - reserved })
     setRecent((res.data ?? []) as unknown as Recent[])
+    const invites = (inv.data ?? []) as unknown as { rsvp: 'pending' | 'going' | 'declined'; invite_guests: { id: string }[] }[]
+    setAnswers({
+      going: invites.filter((i) => i.rsvp === 'going').length,
+      people: invites.reduce((n, i) => n + headcount({ rsvp: i.rsvp, guests: i.invite_guests }), 0),
+      declined: invites.filter((i) => i.rsvp === 'declined').length,
+      pending: invites.filter((i) => i.rsvp === 'pending').length,
+    })
     setError(null)
   }, [])
 
@@ -45,6 +56,8 @@ export function DashboardPage() {
     const ch = supabase
       .channel('admin-dashboard')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'reservations' }, () => void load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invites' }, () => void load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'invite_guests' }, () => void load())
       .subscribe()
     return () => void supabase.removeChannel(ch)
   }, [load])
@@ -69,6 +82,18 @@ export function DashboardPage() {
           <StatCard label="Já escolhidos" value={counts.reserved} Icon={FaGift} tone="rose" />
           <StatCard label="Progresso" value={`${pct}%`} hint="da lista já escolhida" Icon={FaChartPie} />
         </div>
+      )}
+
+      {answers && (
+        <>
+          <h2 className="stats-title">Confirmações de presença</h2>
+          <div className="stats">
+            <StatCard label="Pessoas confirmadas" value={answers.people} hint={`em ${answers.going} ${answers.going === 1 ? 'convite' : 'convites'}`} Icon={FaUsers} tone="sage" />
+            <StatCard label="Convites confirmados" value={answers.going} Icon={FaUserCheck} tone="sage" />
+            <StatCard label="Não vão" value={answers.declined} Icon={FaCircleXmark} tone="rose" />
+            <StatCard label="Sem resposta" value={answers.pending} hint="convites pendentes" Icon={FaHourglassHalf} />
+          </div>
+        </>
       )}
 
       <div className="dash-grid">

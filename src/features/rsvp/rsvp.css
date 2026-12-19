@@ -1,0 +1,87 @@
+/* ============================================================
+   Confirmação de presença: o cartão da página de acesso (papel, lacre, cantos) com passos dentro.
+   Mobile primeiro; só transform e opacity se movem.
+   ============================================================ */
+.rsvp { padding-top: 5.2rem; }
+.rsvp-tilt { width: min(94vw, 33rem); }
+.rsvp-card { padding-bottom: 1.5rem; text-align: center; }
+.rsvp-kicker { margin: 0.9rem 0 0.2rem; position: relative; z-index: 1; }
+.rsvp-height { overflow: hidden; margin: 0 -8px; padding: 0 8px; }
+.rsvp-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0.35rem 0 0.2rem; }
+.rsvp-title { margin: 0.5rem 0 0; max-width: 18ch; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 6.2vw, 2.15rem); line-height: 1.16; color: var(--ink); text-wrap: balance; }
+.rsvp-title:focus { outline: none; }
+.rsvp-lede { margin: 0.9rem 0 0; max-width: 30ch; }
+
+.rsvp-choices { display: grid; gap: 0.7rem; width: 100%; margin-top: 1.5rem; }
+.rsvp-choices-row { grid-template-columns: 1fr 1fr; }
+.rsvp-choices .btn { width: 100%; min-height: 48px; padding-inline: 0.8rem; line-height: 1.25; text-wrap: balance; }
+@media (max-width: 420px) { .rsvp-choices-row { grid-template-columns: 1fr; } }
+
+.rsvp-form, .rsvp-people { width: 100%; display: grid; gap: 0.8rem; margin-top: 1.4rem; text-align: left; }
+.rsvp-people { margin-top: 1.1rem; }
+.rsvp-form label, .rsvp-person label { display: grid; gap: 0.3rem; }
+.rsvp-form label > span, .rsvp-person label > span { font: 400 0.72rem var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+.rsvp .opt, .presence-sheet .opt { margin-left: 0.35rem; font: italic 400 0.8rem var(--font-display); letter-spacing: 0.02em; text-transform: none; color: var(--gold-deep); }
+.rsvp input[type='text'], .rsvp input[type='tel'], .presence-sheet input[type='text'], .presence-sheet input[type='tel'] {
+  width: 100%; min-height: 48px; padding: 0 0.9rem; border: 1px solid var(--stone); border-radius: 2px; background: rgba(255, 255, 255, 0.7);
+  font: 400 1rem var(--font-sans); color: var(--ink); -webkit-appearance: none; appearance: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.rsvp input:focus, .presence-sheet input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(185, 163, 122, 0.25); outline: none; }
+.rsvp input[aria-invalid='true'], .presence-sheet input[aria-invalid='true'] { border-color: #a23c27; }
+
+.rsvp-person { position: relative; display: grid; gap: 0.55rem; margin: 0; padding: 0.85rem 0.9rem 0.85rem; border: 1px solid rgba(185, 163, 122, 0.55); border-radius: 2px; background: rgba(255, 255, 255, 0.4); min-width: 0; }
+.rsvp-person legend { padding: 0 0.45rem; font: 400 0.66rem var(--font-sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-deep); }
+.rsvp-remove { position: absolute; top: -0.9rem; right: 0.3rem; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--ink-soft); cursor: pointer; border-radius: 50%; }
+.rsvp-remove:hover { color: #94361f; background: rgba(148, 54, 31, 0.08); }
+.rsvp-add { width: 100%; min-height: 48px; gap: 0.55rem; }
+.rsvp-limit { margin: 0; text-align: center; font: italic 400 0.95rem var(--font-display); color: var(--ink-soft); }
+
+.rsvp-actions { display: flex; gap: 0.7rem; width: 100%; margin-top: 1.4rem; }
+.rsvp-actions .btn { flex: 1; min-height: 48px; padding-inline: 0.6rem; }
+.rsvp-actions .btn:only-child { flex: 0 1 auto; margin-inline: auto; }
+
+.rsvp-summary { list-style: none; width: 100%; margin: 1.3rem 0 0; padding: 0; display: grid; gap: 0.5rem; text-align: left; }
+.rsvp-summary li { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.9rem; border: 1px solid rgba(185, 163, 122, 0.45); border-radius: 2px; background: rgba(255, 255, 255, 0.5); font: 400 1.02rem var(--font-sans); color: var(--ink); overflow-wrap: anywhere; }
+.rsvp-summary svg { flex: none; font-size: 0.8rem; color: var(--sage-deep); }
+.rsvp-alone { margin: 0.5rem 0 0; font: italic 400 0.95rem var(--font-display); color: var(--ink-soft); }
+.rsvp-consent { margin-top: 1.1rem; text-align: left; }
+.rsvp-alert { width: 100%; margin-top: 1rem; text-align: left; }
+.rsvp .field-error, .presence-sheet .field-error { display: block; text-align: left; }
+
+.rsvp-check { display: grid; place-items: center; width: 52px; height: 52px; margin-top: 1.3rem; border: 1px solid var(--gold); border-radius: 50%; color: var(--sage-deep); }
+.rsvp-foot { margin-top: 1.4rem; position: relative; z-index: 1; }
+
+@media (max-width: 380px) {
+  .rsvp-card { padding-inline: 1.1rem; }
+}
+@media (max-height: 640px) {
+  .rsvp { padding-top: 4rem; align-items: start; }
+}
+
+/* ---------- Minha presença (folha) e decisão sobre presentes ---------- */
+.btn-link { background: none; border: 0; box-shadow: none; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(185, 163, 122, 0.8); font: 400 0.9rem var(--font-sans); min-height: 44px; padding: 0 0.8rem; cursor: pointer; }
+.btn-link:hover:not(:disabled) { color: var(--ink); }
+.btn-link:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.modal.presence-sheet { width: min(520px, 100%); padding-top: 2.4rem; }
+.presence-sheet h2 { margin-top: 0; }
+.sheet-lede { margin: 0 0 1.2rem; color: var(--ink-soft); font: italic 400 1.02rem/1.5 var(--font-display); }
+.sheet-sub { margin: 0.2rem 0 0.2rem; font: 400 0.72rem var(--font-sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-deep); }
+.sheet-form { margin-top: 0; }
+.sheet-rep { margin: 0; padding: 0.6rem 0.9rem; border: 1px solid rgba(185, 163, 122, 0.45); background: rgba(255, 255, 255, 0.4); color: var(--ink); }
+.sheet-warn { margin: 0; padding: 0.7rem 0.9rem; border-left: 2px solid var(--gold); background: rgba(185, 163, 122, 0.12); color: var(--ink); font-size: 0.92rem; }
+.sheet-msg { min-height: 1.2em; margin: 0; text-align: center; font-size: 0.92rem; color: var(--sage-deep); }
+.sheet-msg.is-error { color: #94361f; }
+.sheet-gifts { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(185, 163, 122, 0.45); }
+.sheet-gifts ul { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.sheet-gifts li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.8rem; padding: 0.55rem 0; border-bottom: 1px dotted rgba(185, 163, 122, 0.5); }
+.sheet-gifts li em { font: italic 400 0.95rem var(--font-display); color: var(--ink-soft); }
+.sheet-empty { margin: 0.6rem 0 0; color: var(--ink-soft); font-style: italic; }
+.sheet-out { display: block; margin: 1.4rem auto 0; }
+
+.modal.decision-modal { width: min(440px, 100%); text-align: center; z-index: 2; }
+.decision-modal h2 { font-size: 1.6rem; }
+.decision-modal p { margin: 0 0 1.4rem; color: var(--ink-soft); }
+.decision-actions { display: grid; gap: 0.7rem; }
+.decision-actions .btn { width: 100%; min-height: 48px; }

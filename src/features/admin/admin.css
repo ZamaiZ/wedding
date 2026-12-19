@@ -610,3 +610,29 @@ html[data-admin-theme='dark'] .wa-link { color: #53bdeb; }
 .btn-wa svg { color: #1f8f4e; }
 html[data-admin-theme='dark'] .btn-wa svg { color: #5fd08a; }
 .wa-action { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+/* ---------- convites: tipo, presença e pessoas ---------- */
+.seg { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin: 0.2rem 0 0.4rem; }
+.seg .field-hint { margin: 0 0 0 0.4rem; }
+.inv-kind { display: block; margin-top: 0.15rem; font-size: 0.74rem; font-weight: 600; color: var(--a-muted); }
+.inv-changed-note { display: block; margin-top: 0.25rem; font-size: 0.74rem; font-weight: 600; color: var(--a-warn-ink); }
+.badge.inv-changed { background: var(--a-warn-bg); color: var(--a-warn-ink); }
+.guests-modal { width: min(640px, 100%); }
+.guests-sub { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1rem !important; }
+.guests-block { margin-bottom: 1.3rem; }
+.guests-block h3 { margin: 0 0 0.6rem; font-size: 0.74rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--a-muted); }
+.guests-ask { margin-top: 0.9rem; padding: 0.9rem 1rem; border: 1px solid var(--a-line-strong); border-radius: 14px; background: var(--a-warm); }
+.guests-ask p { margin: 0 0 0.8rem; }
+.guest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.guest-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem 0.8rem; align-items: center; padding: 0.7rem 0.8rem; border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-card); }
+.guest-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; min-width: 0; }
+.guest-gifts { grid-column: 1 / -1; margin: 0; font-size: 0.86rem; color: var(--a-ink-soft); }
+.guest-add { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; margin-top: 0.8rem; align-items: center; }
+@media (max-width: 719px) {
+  .guest-row { grid-template-columns: 1fr; }
+  .guest-fields, .guest-add { grid-template-columns: 1fr; }
+  .data td[data-label="Presença"] { grid-column: 1 / -1; }
+}
+.data .col-title { min-width: 9.5rem; }
+.inv-changed-note { white-space: nowrap; }
+.stats-title { margin: 1.6rem 0 0.8rem; font-size: 0.78rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--a-muted); }

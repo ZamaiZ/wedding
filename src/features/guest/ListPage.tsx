@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FaGift, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
+import { FaCheck, FaGift, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6'
 import { useAvailableItems } from '../../hooks/useAvailableItems'
-import { useInvitePhone } from '../../hooks/useInvitePhone'
 import { siteConfig } from '../../config/site'
 import { useInviteContext } from '../access/InviteContext'
 import { BackButton } from '../intro/BackButton'
+import { MyPresenceSheet } from '../rsvp/MyPresenceSheet'
 import { sortItems } from '../../lib/sort'
 import type { PublicItem, SortMode } from '../../types'
 import { EmptyState } from './EmptyState'
@@ -19,12 +19,12 @@ import './guest.css'
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 const NOTICE_MS = 9000
 const TAKEN ='Esse presente acabou de ser escolhido por outra pessoa. Que tal escolher outro?'
-type View = { kind: 'none' } | { kind: 'media'; item: PublicItem } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks' }
+type View = { kind: 'none' } | { kind: 'media'; item: PublicItem } | { kind: 'detail'; item: PublicItem } | { kind: 'form'; item: PublicItem } | { kind: 'thanks'; giver: string | null }
 
 export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenied: () => void }) {
-  const { code } = useInviteContext()
+  const { code, state, refresh } = useInviteContext()
+  const [sheet, setSheet] = useState(false)
   const { items, status, refetch, markTaken } = useAvailableItems(code)
-  const invitePhone = useInvitePhone(code)
   const [mode, setMode] = useState<SortMode>('az')
   const [view, setView] = useState<View>({ kind: 'none' })
   const [notice, setNotice] = useState<string | null>(null)
@@ -69,6 +69,11 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
     if (status === 'denied') onDenied()
   }, [status, onDenied])
 
+  // A resposta do convite mudou em outro lugar (outra aba, painel dos noivos): atualiza o estado e a tela volta para a confirmação.
+  useEffect(() => {
+    if (status === 'locked') void refresh()
+  }, [status, refresh])
+
   // Item aberto (detalhe ou formulário) sumiu da lista: outra pessoa escolheu. Fecha e avisa com gentileza.
   useEffect(() => {
     if ((view.kind === 'media' || view.kind === 'detail' || view.kind === 'form') && !submitting.current && status === 'ready' && !items.some((i) => i.id === view.item.id)) {
@@ -95,6 +100,10 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
           <path d="M60 1l4 4-4 4-4-4z" fill="currentColor" stroke="none" />
         </svg>
         <p className="lede">Escolha com carinho. Quando você escolhe um presente, ele sai da lista para os outros convidados.</p>
+        <button type="button" className="presence-chip" onClick={() => setSheet(true)} aria-haspopup="dialog">
+          <FaCheck aria-hidden="true" />
+          <span>{state.guests.length > 1 ? siteConfig.rsvp.chip.many.replace('$n', String(state.guests.length)) : siteConfig.rsvp.chip.one}</span>
+        </button>
       </header>
 
       {status === 'loading' && (
@@ -176,9 +185,8 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
       {view.kind === 'form' && (
         <ReserveForm
           item={view.item}
-          phone={invitePhone}
           onCancel={() => setView({ kind: 'detail', item: view.item })}
-          onDone={() => setView({ kind: 'thanks' })}
+          onDone={(giver) => setView({ kind: 'thanks', giver })}
           onSubmitting={(v) => (submitting.current = v)}
           onConflict={() => {
             setView({ kind: 'none' })
@@ -199,7 +207,8 @@ export function ListPage({ onReplay, onDenied }: { onReplay: () => void; onDenie
           </div>
         )}
       </div>
-      {view.kind === 'thanks' && <ThanksModal onClose={() => setView({ kind: 'none' })} />}
+      {sheet && <MyPresenceSheet onClose={() => setSheet(false)} />}
+      {view.kind === 'thanks' && <ThanksModal giverName={view.giver} onClose={() => setView({ kind: 'none' })} />}
     </main>
   )
 }

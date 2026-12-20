@@ -98,7 +98,7 @@ export const siteConfig = {
     personN: 'Pessoa $n',
     nameRowError: 'Informe o nome (2 letras ou mais).',
     phoneRowError: 'Use DDD + 9 dígitos, por exemplo (11) 99999-8888.',
-    limit: 'Você chegou ao limite de $n pessoas.',
+    limit: 'Limite de $n pessoas.',
     continue: 'Continuar',
     back: 'Voltar',
     reviewTitle: 'Tudo certo?',

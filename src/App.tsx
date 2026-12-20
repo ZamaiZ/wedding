@@ -16,11 +16,8 @@ import { maskPhone } from './lib/phone'
 // O painel é usado por 2 pessoas: fica fora do pacote que os convidados baixam.
 const AdminLayout = lazy(() => import('./features/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })))
 const DashboardPage = lazy(() => import('./features/admin/DashboardPage').then((m) => ({ default: m.DashboardPage })))
-const NewItemsPage = lazy(() => import('./features/admin/NewItemsPage').then((m) => ({ default: m.NewItemsPage })))
 const ItemsPage = lazy(() => import('./features/admin/ItemsPage').then((m) => ({ default: m.ItemsPage })))
 const Login = lazy(() => import('./features/admin/Login').then((m) => ({ default: m.Login })))
-const ReservationsPage = lazy(() => import('./features/admin/ReservationsPage').then((m) => ({ default: m.ReservationsPage })))
-const PasswordPage = lazy(() => import('./features/admin/PasswordPage').then((m) => ({ default: m.PasswordPage })))
 const InvitesPage = lazy(() => import('./features/admin/InvitesPage').then((m) => ({ default: m.InvitesPage })))
 
 /** Camada atual conforme a resposta do convite: lista (vai), confirmação (pendente) ou despedida (não vai). */
@@ -110,11 +107,11 @@ export default function App() {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="itens" element={<ItemsPage />} />
-        <Route path="novo" element={<NewItemsPage />} />
-        <Route path="importar" element={<Navigate to="/admin/novo" replace />} />
-        <Route path="reservas" element={<ReservationsPage />} />
+        <Route path="novo" element={<Navigate to="/admin/itens?novo=1" replace />} />
+        <Route path="importar" element={<Navigate to="/admin/itens?novo=1" replace />} />
+        <Route path="reservas" element={<Navigate to="/admin/itens?aba=reservas" replace />} />
         <Route path="convites" element={<InvitesPage />} />
-        <Route path="senha" element={<PasswordPage />} />
+        <Route path="senha" element={<Navigate to="/admin" replace />} />
       </Route>
       <Route path="*" element={<AccessPage reason="none" />} />
     </Routes>

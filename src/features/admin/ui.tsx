@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { motion } from 'motion/react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import type { IconType } from 'react-icons'
 
 /** Cabeçalho de página: título, subtítulo e ações à direita (quebram para baixo no celular). */
@@ -49,6 +50,34 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <span key={i} className="a-skeleton-row" />
       ))}
+    </div>
+  )
+}
+
+type TabDef<T extends string> = { id: T; label: string; count?: number }
+
+/** Abas com indicador deslizante e setas do teclado. Cada aba controla o painel `panel-<id>`. */
+export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: TabDef<T>[]; value: T; onChange: (v: T) => void; label: string }) {
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return
+    e.preventDefault()
+    const i = tabs.findIndex((t) => t.id === value)
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+    onChange(tabs[next].id)
+    requestAnimationFrame(() => document.getElementById(`tab-${tabs[next].id}`)?.focus())
+  }
+  return (
+    <div className="tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
+      {tabs.map((t) => {
+        const active = t.id === value
+        return (
+          <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={active} aria-controls={`panel-${t.id}`} tabIndex={active ? 0 : -1} className="tab-btn" onClick={() => onChange(t.id)}>
+            {active && <motion.span layoutId="tab-pill" className="tab-pill" transition={{ type: 'spring', duration: 0.45, bounce: 0.14 }} />}
+            <span className="tab-text">{t.label}</span>
+            {t.count != null && <span className="tab-count">{t.count}</span>}
+          </button>
+        )
+      })}
     </div>
   )
 }

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { FaCheck, FaEye, FaEyeSlash, FaKey, FaLock, FaShieldHalved } from 'react-icons/fa6'
+import { FaCheck, FaEye, FaEyeSlash, FaKey, FaLock } from 'react-icons/fa6'
 import { supabase } from '../../lib/supabase'
-import { PageHeader } from './ui'
-import './admin.css'
 
 const MIN = 8
 const LEVELS = ['Muito curta', 'Fraca', 'Razoável', 'Boa', 'Forte'] as const
@@ -45,7 +43,7 @@ function Rule({ ok, children }: { ok: boolean; children: string }) {
 }
 
 /** Troca de senha: confere a senha atual, define a nova e pede a confirmação. */
-export function PasswordPage() {
+export function PasswordForm({ onDone }: { onDone?: () => void }) {
   const [email, setEmail] = useState('')
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
@@ -89,10 +87,7 @@ export function PasswordPage() {
   }
 
   return (
-    <>
-      <PageHeader title="Senha" subtitle={email ? `Acesso de ${email}` : 'Troque a senha de acesso ao painel.'} />
-      <div className="pw-wrap">
-        <section className="panel pad pw-card" aria-labelledby="pw-title">
+    <div className="pw-card">
           {done ? (
             <div className="pw-done" role="status">
               <span className="pw-done-ring" aria-hidden="true">
@@ -100,8 +95,8 @@ export function PasswordPage() {
               </span>
               <h2>Senha alterada</h2>
               <p>Use a nova senha no próximo acesso. Você continua conectado neste aparelho.</p>
-              <button type="button" className="btn btn-ghost" onClick={() => setDone(false)}>
-                Trocar de novo
+              <button type="button" className="btn btn-primary" onClick={onDone ?? (() => setDone(false))}>
+                {onDone ? 'Concluir' : 'Trocar de novo'}
               </button>
             </div>
           ) : (
@@ -147,16 +142,6 @@ export function PasswordPage() {
               </button>
             </form>
           )}
-        </section>
-
-        <aside className="pw-tip" aria-label="Dica">
-          <span className="pw-tip-ico" aria-hidden="true">
-            <FaShieldHalved />
-          </span>
-          <b>Uma boa senha</b>
-          <p>Prefira uma frase longa que só vocês dois saibam. Não reutilize a senha de outros sites e não a envie por mensagem.</p>
-        </aside>
-      </div>
-    </>
+    </div>
   )
 }

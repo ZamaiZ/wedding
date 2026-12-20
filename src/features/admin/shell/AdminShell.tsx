@@ -4,6 +4,7 @@ import { supabase } from '../../../lib/supabase'
 import { switchAnchor, transitionTheme } from '../theme/transitionTheme'
 import { getAdminTheme } from '../theme/useAdminTheme'
 import { MobileDock } from './MobileDock'
+import { PasswordDialog } from './PasswordDialog'
 import { Sidebar } from './Sidebar'
 
 const KEY = 'admin-sidebar'
@@ -15,6 +16,7 @@ export function AdminShell() {
   const main = useRef<HTMLElement>(null)
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -74,13 +76,14 @@ export function AdminShell() {
       <a className="skip-link" href="#admin-main">
         Ir para o conteúdo
       </a>
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} email={email} onSignOut={() => void signOut()} />
+      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} email={email} onPassword={() => setPassword(true)} onSignOut={() => void signOut()} />
       <main id="admin-main" ref={main} tabIndex={-1} className="admin-main">
         <div className="admin-page">
           <Outlet />
         </div>
       </main>
-      <MobileDock email={email} onSignOut={() => void signOut()} />
+      <MobileDock email={email} onPassword={() => setPassword(true)} onSignOut={() => void signOut()} />
+      {password && <PasswordDialog onClose={() => setPassword(false)} />}
     </div>
   )
 }

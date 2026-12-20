@@ -1,13 +1,12 @@
-import { FaAnglesLeft, FaAnglesRight, FaArrowRightFromBracket, FaUpRightFromSquare } from 'react-icons/fa6'
+import { FaAnglesLeft, FaAnglesRight, FaUpRightFromSquare } from 'react-icons/fa6'
 import { Link, NavLink } from 'react-router-dom'
-import { initials } from './MobileDock'
-import { ThemeLabel, ThemeSwitch } from '../theme/ThemeSwitch'
+import { AccountMenu } from './AccountMenu'
 import { NAV } from './nav'
 
-type Props = { collapsed: boolean; onToggle: () => void; email: string; onSignOut: () => void }
+type Props = { collapsed: boolean; onToggle: () => void; email: string; onPassword: () => void; onSignOut: () => void }
 
 /** Sidebar do desktop: recolhe para só ícones (tooltip no hover/foco). Alça na borda e atalho Ctrl/Cmd + B. */
-export function Sidebar({ collapsed, onToggle, email, onSignOut }: Props) {
+export function Sidebar({ collapsed, onToggle, email, onPassword, onSignOut }: Props) {
   const tip = (label: string) => (collapsed ? label : undefined)
   return (
     <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="Menu lateral">
@@ -45,20 +44,7 @@ export function Sidebar({ collapsed, onToggle, email, onSignOut }: Props) {
           <FaUpRightFromSquare aria-hidden="true" />
           <span>Ver o site</span>
         </Link>
-        <button type="button" className="side-link" onClick={onSignOut} data-tip={tip('Sair')} aria-label="Sair">
-          <FaArrowRightFromBracket aria-hidden="true" />
-          <span>Sair</span>
-        </button>
-        <div className="side-theme">
-          <ThemeLabel />
-          <ThemeSwitch compact={collapsed} />
-        </div>
-        <div className="side-account" title={email}>
-          <span className="avatar" aria-hidden="true">
-            {initials(email)}
-          </span>
-          <span className="side-email">{email || 'Administrador'}</span>
-        </div>
+        <AccountMenu email={email} collapsed={collapsed} onPassword={onPassword} onSignOut={onSignOut} />
       </div>
     </aside>
   )

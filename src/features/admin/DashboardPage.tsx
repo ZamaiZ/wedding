@@ -100,7 +100,7 @@ export function DashboardPage() {
         <section className="panel" aria-labelledby="recent-title">
           <div className="panel-head">
             <h2 id="recent-title">Últimas reservas</h2>
-            <Link to="/admin/reservas" className="link-more">
+            <Link to="/admin/itens?aba=reservas" className="link-more">
               Ver todas
             </Link>
           </div>
@@ -129,7 +129,7 @@ export function DashboardPage() {
             <h2 id="quick-title">Atalhos</h2>
           </div>
           <div className="quick">
-            <Link to="/admin/novo" className="quick-link">
+            <Link to="/admin/itens?novo=1" className="quick-link">
               <span className="tile">
                 <FaPlus aria-hidden="true" />
               </span>

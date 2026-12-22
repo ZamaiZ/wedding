@@ -126,7 +126,7 @@
 .tl-card small { color: var(--a-muted); font-size: 0.78rem; }
 
 /* ---------- diálogo em tela cheia ---------- */
-.fs-root { position: fixed; inset: 0; z-index: 80; display: grid; }
+.fs-root { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-columns: minmax(0, 1fr); }
 .fs-backdrop { position: absolute; inset: 0; background: rgba(var(--a-shadow-rgb), 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .fs { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--a-bg); color: var(--a-ink); outline: none; }
 .fs-full { width: 100%; height: 100%; }
@@ -146,8 +146,13 @@
 @media (max-width: 719px) {
   .fs-panel { width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; }
   .fs-titles h2 { font-size: 1.35rem; }
-  .fs-hide-sm { display: none; }
+  .fs-root .fs-hide-sm { display: none; }
   .fs-foot .btn { flex: none; }
+  .fs-head { gap: 0.6rem; }
+  .fs-titles p { font-size: 0.84rem; white-space: normal; }
+  .admin-app.fs-root .btn-sm { min-width: 44px; min-height: 44px; }
+  .fs-root .icon-btn { width: 44px; height: 44px; }
+  .fs-root .draft-thumb { width: 48px; height: 48px; }
 }
 .edit-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr); gap: 2rem; align-items: start; }
 .edit-preview { position: sticky; top: 0; display: grid; gap: 0.6rem; }

@@ -318,6 +318,11 @@ html[data-admin-theme='dark'] .icon-btn.is-whats:hover { background: #1f8f4e; co
 .imagefield { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
 .dropzone { display: grid; justify-items: center; gap: 0.55rem; padding: 1.3rem 1rem; text-align: center; border: 2px dashed var(--a-line-strong); border-radius: 16px; background: linear-gradient(180deg, var(--a-warm-3), var(--a-warm-4)); color: var(--a-ink-soft); transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease; }
 .dropzone p { margin: 0; font-size: 0.92rem; }
+.drop-touch { display: none; }
+@media (hover: none) {
+  .drop-mouse { display: none; }
+  .drop-touch { display: inline; }
+}
 .dropzone:focus-visible { border-color: var(--a-gold-deep); }
 .dropzone.is-over { border-color: var(--a-gold-deep); background: var(--a-warm-2); transform: scale(1.01); }
 .dropzone { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

@@ -56,8 +56,8 @@ export function NewItemDialog({ open, onClose, d, onPublished }: Props) {
         subtitle="Adicione vários presentes de uma vez. O rascunho é salvo sozinho neste navegador."
         tools={
           <>
-            <button type="button" className="btn btn-ghost btn-sm fs-hide-sm" onClick={() => d.setAllOpen(!allOpen)} disabled={d.drafts.length < 2}>
-              {allOpen ? <FaAnglesUp aria-hidden="true" /> : <FaAnglesDown aria-hidden="true" />} {allOpen ? 'Recolher tudo' : 'Expandir tudo'}
+            <button type="button" className="btn btn-ghost btn-sm" aria-label={allOpen ? 'Recolher tudo' : 'Expandir tudo'} title={allOpen ? 'Recolher tudo' : 'Expandir tudo'} onClick={() => d.setAllOpen(!allOpen)} disabled={d.drafts.length < 2}>
+              {allOpen ? <FaAnglesUp aria-hidden="true" /> : <FaAnglesDown aria-hidden="true" />} <span className="fs-hide-sm">{allOpen ? 'Recolher tudo' : 'Expandir tudo'}</span>
             </button>
           </>
         }
@@ -70,7 +70,7 @@ export function NewItemDialog({ open, onClose, d, onPublished }: Props) {
               {d.savedAt && <small>Rascunho salvo às {time(d.savedAt)}</small>}
             </div>
             {!pristine && (
-              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDiscard(true)} disabled={publishing}>
+              <button type="button" className="btn btn-ghost" aria-label="Descartar rascunho" onClick={() => setConfirmDiscard(true)} disabled={publishing}>
                 <FaTrash aria-hidden="true" /> <span className="fs-hide-sm">Descartar</span>
               </button>
             )}

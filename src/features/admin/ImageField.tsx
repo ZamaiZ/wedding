@@ -131,7 +131,12 @@ export function ImageField({ images, onFiles, onUrl, onRemove, onMain }: Props) 
           <FaImage aria-hidden="true" />
         </span>
         <p>
-          <b>Cole</b> a imagem (Ctrl+V) ou <b>arraste</b> para cá
+          <span className="drop-mouse">
+            <b>Cole</b> a imagem (Ctrl+V) ou <b>arraste</b> para cá
+          </span>
+          <span className="drop-touch">
+            <b>Segure</b> aqui para colar ou escolha um arquivo
+          </span>
         </p>
         <button type="button" className="btn btn-ghost btn-sm" disabled={full} onClick={() => input.current?.click()}>
           <FaArrowUp aria-hidden="true" /> Escolher arquivo
@@ -157,7 +162,7 @@ export function ImageField({ images, onFiles, onUrl, onRemove, onMain }: Props) 
           <input
             type="text"
             inputMode="url"
-            placeholder="Ou cole o link da imagem"
+            placeholder="Link da imagem"
             aria-label="Link da imagem"
             value={link}
             disabled={full}

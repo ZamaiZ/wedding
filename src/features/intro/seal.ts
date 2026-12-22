@@ -75,17 +75,11 @@ function monogramMask(n: number, text: string): Float32Array {
   return mask
 }
 
-/** Desenha o lacre (cera pérola, monograma em relevo) em `canvas`; `px` é o tamanho na tela em pixels de dispositivo. */
-export function bakeSeal(canvas: HTMLCanvasElement, px: number, monogram: string) {
-  const N = Math.round(clamp(px * 2, 128, 640) / 2) * 2
-  canvas.width = N
-  canvas.height = N
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return
+/** Pixels RGBA do lacre (N×N) a partir da máscara do monograma. Sem DOM: roda no worker. */
+export function sealPixels(N: number, raw: Float32Array): Uint8ClampedArray<ArrayBuffer> {
   const half = N / 2
 
   // relevo do monograma: pegada nítida + topo arredondado
-  const raw = monogramMask(N, monogram)
   const crisp = boxBlur(raw, N, Math.max(1, Math.round(N * 0.0035)))
   const round = boxBlur(boxBlur(raw, N, Math.max(2, Math.round(N * 0.011))), N, Math.max(1, Math.round(N * 0.006)))
 
@@ -132,7 +126,7 @@ export function bakeSeal(canvas: HTMLCanvasElement, px: number, monogram: string
   const wrap = 0.26
   const flat = amb + key * ((Lv.z + wrap) / (1 + wrap))
   const lxy = Math.hypot(Lv.x, Lv.y) || 1
-  const img = ctx.createImageData(N, N)
+  const data = new Uint8ClampedArray(N * N * 4)
   const base = [237, 223, 198]
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) {
@@ -156,11 +150,48 @@ export function bakeSeal(canvas: HTMLCanvasElement, px: number, monogram: string
       const iri = 0.5 + 0.5 * Math.sin(((x + y) / N) * 6.3 + 0.6)
       const edge = 1 - 0.16 * smoothstep(0.955, 1.0, t)
       const o = i * 4
-      img.data[o] = clamp(base[0] * Math.pow(k, 1.0) * edge + spec * 255 + 3 * iri, 0, 255)
-      img.data[o + 1] = clamp(base[1] * Math.pow(k, 1.14) * edge + spec * 250 - 1, 0, 255)
-      img.data[o + 2] = clamp(base[2] * Math.pow(k, 1.34) * edge + spec * 240 + 3 * (1 - iri), 0, 255)
-      img.data[o + 3] = clamp((1 - t) * (half * 0.9) + 0.5, 0, 1) * 255
+      data[o] = clamp(base[0] * Math.pow(k, 1.0) * edge + spec * 255 + 3 * iri, 0, 255)
+      data[o + 1] = clamp(base[1] * Math.pow(k, 1.14) * edge + spec * 250 - 1, 0, 255)
+      data[o + 2] = clamp(base[2] * Math.pow(k, 1.34) * edge + spec * 240 + 3 * (1 - iri), 0, 255)
+      data[o + 3] = clamp((1 - t) * (half * 0.9) + 0.5, 0, 1) * 255
     }
   }
-  ctx.putImageData(img, 0, 0)
+  return data
+}
+
+let worker: Worker | null = null
+let seq = 0
+const waiting = new Map<number, (d: Uint8ClampedArray<ArrayBuffer>) => void>()
+/** Lacres já assados: voltar ao início não refaz a conta. */
+const baked = new Map<string, Promise<Uint8ClampedArray<ArrayBuffer>>>()
+
+function compute(N: number, mask: Float32Array): Promise<Uint8ClampedArray<ArrayBuffer>> {
+  if (typeof Worker === 'undefined') return Promise.resolve(sealPixels(N, mask))
+  if (!worker) {
+    worker = new Worker(new URL('./seal.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (e: MessageEvent<{ id: number; data: Uint8ClampedArray<ArrayBuffer> }>) => {
+      waiting.get(e.data.id)?.(e.data.data)
+      waiting.delete(e.data.id)
+    }
+  }
+  const id = ++seq
+  return new Promise((done) => {
+    waiting.set(id, done)
+    worker!.postMessage({ id, N, mask })
+  })
+}
+
+/** Desenha o lacre (cera pérola, monograma em relevo) em `canvas`; `px` é o tamanho na tela em pixels de dispositivo. */
+export async function bakeSeal(canvas: HTMLCanvasElement, px: number, monogram: string) {
+  const N = Math.round(clamp(px * 2, 128, 640) / 2) * 2
+  const key = `${N}|${monogram}`
+  let job = baked.get(key)
+  if (!job) {
+    job = compute(N, monogramMask(N, monogram))
+    baked.set(key, job)
+  }
+  const data = await job
+  canvas.width = N
+  canvas.height = N
+  canvas.getContext('2d')?.putImageData(new ImageData(data, N, N), 0, 0)
 }

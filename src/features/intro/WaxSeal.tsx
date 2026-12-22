@@ -4,7 +4,7 @@ import type { Layout } from './layout'
 import { Shadow } from './Shadow'
 import { bakeSeal } from './seal'
 
-/** Assa o lacre uma vez sem o monograma (para já aparecer) e de novo quando a fonte do monograma estiver pronta. */
+/** Assa o lacre uma vez, quando a fonte do monograma estiver pronta (ou após 2,2 s, se ela não vier). */
 function useBakedSeal(canvas: RefObject<HTMLCanvasElement | null>, size: number, monogram: string) {
   useEffect(() => {
     const c = canvas.current
@@ -12,11 +12,11 @@ function useBakedSeal(canvas: RefObject<HTMLCanvasElement | null>, size: number,
     let alive = true
     const px = size * Math.min(window.devicePixelRatio || 1, 3)
     const fontReady = !document.fonts?.check || document.fonts.check('48px "Great Vibes"', monogram)
-    bakeSeal(c, px, fontReady ? monogram : '') // sem a fonte, mostra o disco liso em vez de letras trocadas
-    if (fontReady) return
-    const ready = Promise.race([document.fonts.load('400 48px "Great Vibes"', monogram), new Promise((r) => window.setTimeout(r, 2200))])
+    const ready = fontReady
+      ? Promise.resolve()
+      : Promise.race([document.fonts.load('400 48px "Great Vibes"', monogram), new Promise((r) => window.setTimeout(r, 2200))])
     void ready.then(() => {
-      if (alive && canvas.current) bakeSeal(canvas.current, px, monogram)
+      if (alive && canvas.current) void bakeSeal(canvas.current, px, monogram)
     })
     return () => {
       alive = false

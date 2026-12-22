@@ -9,6 +9,8 @@ const MAT = 15 // passe-partout
 const TOP = 72 // espaço acima para o remate e o cordão
 const VB = `0 ${-TOP} ${W} ${H + TOP}`
 const PHOTO = { x: M + MAT, y: M + MAT, w: W - 2 * (M + MAT), h: H - 2 * (M + MAT) }
+/** Largura da foto na tela: o pré-carregamento usa o mesmo valor para baixar o mesmo arquivo. */
+export const PHOTO_SIZES = '(max-width: 600px) 80vw, 380px'
 const pct = (n: number, total: number) => `${((n / total) * 100).toFixed(3)}%`
 
 const MITER = {
@@ -179,7 +181,7 @@ export function OrnateFrame({ src, srcSet, alt, label, shine = true }: { src: st
         className="oframe-photo"
         style={{ left: pct(PHOTO.x, W), top: pct(PHOTO.y + TOP, H + TOP), width: pct(PHOTO.w, W), height: pct(PHOTO.h, H + TOP) }}
       >
-        <img src={src} srcSet={srcSet} sizes="(max-width: 600px) 80vw, 380px" alt={alt} decoding="async" draggable={false} />
+        <img src={src} srcSet={srcSet} sizes={PHOTO_SIZES} alt={alt} decoding="async" draggable={false} />
         <span className="oframe-grain" />
         {shine && <motion.span className="oframe-glare" initial={{ x: '-130%' }} animate={{ x: '130%' }} transition={{ delay: 1.1, duration: 1.8, ease: [0.4, 0, 0.2, 1] }} />}
       </div>

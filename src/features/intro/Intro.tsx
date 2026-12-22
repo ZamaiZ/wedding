@@ -4,15 +4,16 @@ import { siteConfig } from '../../config/site'
 import { Backdrop } from './Backdrop'
 import { createBus } from './bus'
 import { EnvelopeScene } from './EnvelopeScene'
-import { FramesScene } from './FramesScene'
+import { FramesScene, photo } from './FramesScene'
 import { useIntroLayout } from './layout'
+import { PHOTO_SIZES } from './OrnateFrame'
 import { SCENERY_FILES } from './Scenery'
 import { LIGHT } from './studio'
 import { makeScene } from './timeline'
 import './intro.css'
 
 type Step = 'invite' | 'frames'
-const IMAGES = ['/img/frame-davi-640.webp', '/img/frame-nicoly-640.webp', '/img/frame-casal-640.webp']
+const PHOTOS = ['davi', 'nicoly', 'casal']
 
 /** Abertura animada: envelope → carta → quadros → lista. "Pular" sempre visível. `guest` é o texto do convite ("Para: …"). */
 export function Intro({ onDone, guest = '', replay = false }: { onDone: () => void; guest?: string; replay?: boolean }) {
@@ -29,9 +30,17 @@ export function Intro({ onDone, guest = '', replay = false }: { onDone: () => vo
 
   // Aquece as fotos (e o resto do cenário) enquanto o convidado ainda está no envelope.
   useEffect(() => {
-    ;[...IMAGES, ...SCENERY_FILES].forEach((src) => {
+    SCENERY_FILES.forEach((src) => {
       const img = new Image()
       img.src = src
+    })
+    PHOTOS.forEach((name) => {
+      const { src, srcSet } = photo(name)
+      const img = new Image()
+      img.sizes = PHOTO_SIZES
+      img.srcset = srcSet
+      img.src = src
+      void img.decode?.().catch(() => {})
     })
   }, [])
 

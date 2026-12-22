@@ -10,7 +10,7 @@ export const FRAME_HOLD_MS = 3800
 type Step = 'davi' | 'nicoly' | 'casal'
 const ORDER: Step[] = ['davi', 'nicoly', 'casal']
 
-const photo = (name: string) => ({
+export const photo = (name: string) => ({
   src: `/img/frame-${name}-1080.webp`,
   srcSet: `/img/frame-${name}-640.webp 640w, /img/frame-${name}-1080.webp 1080w`,
 })

@@ -103,15 +103,23 @@ export function computeLayout(vw: number, vh: number): Layout {
 
 const read = () => ({ w: Math.round(window.innerWidth / 4) * 4, h: Math.round(window.innerHeight / 4) * 4 })
 
+type Size = { w: number; h: number }
+/** Até quanto a altura pode mudar (px), só ela e em tela de toque, sem refazer o layout: é a barra do navegador indo e voltando. */
+const BAR_PX = 140
+
+/** Decide o tamanho a usar após um redimensionamento; devolve `prev` quando não vale refazer sombras, lacre e SVG. */
+export function nextSize(prev: Size, next: Size, touch: boolean): Size {
+  if (next.w !== prev.w) return next
+  const dh = Math.abs(next.h - prev.h)
+  return dh === 0 || (touch && dh < BAR_PX) ? prev : next
+}
+
 /** Layout da abertura, recalculado ao girar ou redimensionar a tela. */
 export function useIntroLayout(): Layout {
   const [size, setSize] = useState(read)
   useEffect(() => {
-    const on = () =>
-      setSize((s) => {
-        const n = read()
-        return n.w === s.w && n.h === s.h ? s : n
-      })
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    const on = () => setSize((s) => nextSize(s, read(), touch))
     window.addEventListener('resize', on)
     window.addEventListener('orientationchange', on)
     return () => {

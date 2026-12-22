@@ -114,6 +114,8 @@
 /* ---------- quadros ---------- */
 .scene { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; padding: 3.6rem 1rem 1.4rem; text-align: center; }
 .scene-frames { gap: 0.8rem; }
+/* aquecimento: precisa ser desenhado de fato (opacidade 0 ou visibility: hidden pulariam o trabalho) */
+.frames-warmup { z-index: 0; opacity: 0.01; pointer-events: none; }
 .frame-slot { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 .frame-line { margin: 0; font-family: var(--font-display); font-style: italic; font-size: clamp(1.15rem, 4.6vw, 1.5rem); color: var(--ink-soft); }
 .swing { transform-origin: 50% 0%; }

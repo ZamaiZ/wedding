@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { nextSize } from '../../src/features/intro/layout'
+import { computeLayout, nextSize } from '../../src/features/intro/layout'
 import { sealPixels } from '../../src/features/intro/seal'
+import { makeScene } from '../../src/features/intro/timeline'
 
 describe('nextSize', () => {
   const prev = { w: 392, h: 700 }
@@ -30,5 +31,18 @@ describe('sealPixels', () => {
     expect(px.length).toBe(n * n * 4)
     expect(px[(n / 2 * n + n / 2) * 4 + 3]).toBe(255)
     expect(px[3]).toBe(0)
+  })
+})
+
+describe('escrita da carta', () => {
+  const scene = makeScene(computeLayout(390, 844))
+
+  it('começa com a carta parada e termina em 6,2 s', () => {
+    expect(scene(4.9).reveal).toBe(0)
+    expect(scene(6.2).reveal).toBe(1)
+  })
+
+  it('avança em ritmo uniforme', () => {
+    expect(scene(5.55).reveal).toBeCloseTo(0.5, 5)
   })
 })

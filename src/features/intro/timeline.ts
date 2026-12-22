@@ -1,5 +1,5 @@
 import type { Layout } from './layout'
-import { clamp, cubicBezier, easeInOut, easeOut, lerp, seg } from './math'
+import { cubicBezier, easeInOut, easeOut, lerp, seg } from './math'
 import { CAMERA, HEIGHTS, coc } from './studio'
 
 /** Janelas de tempo (s) de cada gesto, contadas a partir do toque no lacre. Tudo da coreografia se ajusta aqui. */
@@ -13,7 +13,7 @@ export const TL = {
   forward: [3.5, 4.9], // a carta vem à frente e cresce até o foco
   focus: [3.7, 5.0], // o foco da câmera passa do envelope para a carta
   tilt: [0.7, 3.2], // o envelope se endireita sobre a mesa
-  reveal: [4.7, 6.2], // o conteúdo entra em cascata
+  reveal: [4.9, 6.2], // o conteúdo se escreve em cascata, com a carta já parada
 } as const
 export const TOTAL = 6.3
 
@@ -118,7 +118,7 @@ export function makeScene(L: Layout): SceneFn {
       focus,
       envBlur: coc(CAMERA.zSubject, focus) * L.lens,
       envDim: 1 - 0.1 * fk,
-      reveal: clamp(seg(t, TL.reveal[0], TL.reveal[1], easeOut)),
+      reveal: seg(t, TL.reveal[0], TL.reveal[1]),
     }
   }
   return Object.assign(fn, { camMax: Math.max(camY1, camYR, camYF, 0) })

@@ -91,6 +91,8 @@
   padding: calc(var(--s) * 9) calc(var(--s) * 9) calc(var(--s) * 8); overflow: hidden;
 }
 .rv { --p: clamp(0, calc((var(--rv) - var(--a)) * 3.2), 1); opacity: var(--p); transform: translateY(calc((1 - var(--p)) * 10px)); }
+/* cada linha na própria camada enquanto a carta se escreve: sem isso o navegador redesenha a carta inteira por quadro */
+.is-moving .rv { will-change: transform, opacity; }
 .monogram { font-family: var(--font-script); font-size: calc(var(--s) * 13); line-height: 1; color: var(--gold-deep); }
 .kicker { margin-top: calc(var(--s) * 1.4); font: 400 max(10.5px, calc(var(--s) * 3.1)) var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--sage-deep); max-width: 30ch; line-height: 1.7; }
 .names { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: calc(var(--s) * 10.6); line-height: 1.1; color: var(--ink); white-space: nowrap; }
@@ -114,8 +116,6 @@
 /* ---------- quadros ---------- */
 .scene { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; padding: 3.6rem 1rem 1.4rem; text-align: center; }
 .scene-frames { gap: 0.8rem; }
-/* aquecimento: precisa ser desenhado de fato (opacidade 0 ou visibility: hidden pulariam o trabalho) */
-.frames-warmup { z-index: 0; opacity: 0.01; pointer-events: none; }
 .frame-slot { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
 .frame-line { margin: 0; font-family: var(--font-display); font-style: italic; font-size: clamp(1.15rem, 4.6vw, 1.5rem); color: var(--ink-soft); }
 .swing { transform-origin: 50% 0%; }

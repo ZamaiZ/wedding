@@ -4,7 +4,6 @@ import { siteConfig } from '../../config/site'
 import { BackButton } from './BackButton'
 import type { Bus } from './bus'
 import { EnvelopeBack, EnvelopeFront } from './Envelope'
-import { FramesWarmup } from './FramesScene'
 import type { Layout } from './layout'
 import { Letter } from './Letter'
 import { clamp, easeInOut, easeOut, lerp } from './math'
@@ -206,7 +205,6 @@ export function EnvelopeScene({
           </div>
         </div>
       </div>
-      {phase === 'open' && !reduced && !rewind && <FramesWarmup />}
       {phase === 'open' && <BackButton className="is-floating" onClick={close} />}
       <p className={`env-hint ${phase === 'closed' ? 'is-shown' : ''}`}>{t.hint}</p>
     </motion.div>

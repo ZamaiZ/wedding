@@ -15,27 +15,6 @@ export const photo = (name: string) => ({
   srcSet: `/img/frame-${name}-640.webp 640w, /img/frame-${name}-1080.webp 1080w`,
 })
 
-/**
- * Desenha os três quadros quase invisíveis enquanto a carta está parada: a placa de vídeo compila os efeitos (moldura, grão,
- * reflexo) e as fotos são decodificadas antes, e não no instante em que o primeiro quadro aparece (travava até 0,5 s).
- */
-export function FramesWarmup() {
-  const { a, b } = siteConfig.couple
-  const [done, setDone] = useState(false)
-  useEffect(() => {
-    const id = window.setTimeout(() => setDone(true), 4000)
-    return () => window.clearTimeout(id)
-  }, [])
-  if (done) return null
-  return (
-    <div className="scene frames-warmup" aria-hidden="true" inert>
-      {ORDER.map((name) => (
-        <OrnateFrame key={name} {...photo(name)} alt="" label={name === 'davi' ? a : name === 'nicoly' ? b : `${a} & ${b}`} />
-      ))}
-    </div>
-  )
-}
-
 /** Os quadros se penduram um de cada vez (Davi, Nicoly) e por fim o dos dois juntos, com o convite para a lista. */
 export function FramesScene({ reduced, onDone, onBack }: { reduced: boolean; onDone: () => void; onBack: () => void }) {
   const t = siteConfig.intro

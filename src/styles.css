@@ -32,7 +32,7 @@
   --font-serif: var(--font-display);
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; user-select: none; }
 /* overflow-x só no html: sem rolagem lateral, e o navegador do celular não "afasta" a página para caber */
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overflow-x: hidden; user-select: none; }
 body {
